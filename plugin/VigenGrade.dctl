@@ -15,8 +15,11 @@
 //  data levels "Auto". For a color managed timeline use Input and Output
 //  "DaVinci Intermediate".
 //
-//  Pipeline (all math is per pixel, so the same file is baked into LUTs
-//  for the free version of Resolve):
+//  Free version of Resolve: DCTL does not load there. The same math runs as a
+//  Fusion Fuse (fuse/VigenGrade.fuse, generated from the VG CORE section of
+//  this file by tools/make_fuse.py) and is also baked into LUTs.
+//
+//  Pipeline (all math is per pixel):
 //   1. Camera log curve -> scene linear, camera gamut -> Rec.2020 linear
 //   2. Hue preserving gamut compression (neon lights, out of gamut colors)
 //   3. Exposure (stops) and white balance (CAT02, daylight locus)
@@ -59,6 +62,7 @@ DEFINE_UI_PARAMS(p_GreensHue, Greens Hue Yellow-Teal, DCTLUI_SLIDER_FLOAT, 0.0, 
 DEFINE_UI_PARAMS(p_Fade, Finish Fade 0-100, DCTLUI_SLIDER_FLOAT, 0.0, 0.0, 100.0, 1.0)
 DEFINE_UI_PARAMS(p_SplitPos, Split Position 0-100, DCTLUI_SLIDER_FLOAT, 50.0, 0.0, 100.0, 1.0)
 
+// ==== VG CORE BEGIN ====  (shared with the Fusion Fuse, see tools/make_fuse.py)
 // -----------------------------------------------------------------------------
 //  Grade parameters, normalised: most are -1..+1, exposure in stops.
 // -----------------------------------------------------------------------------
@@ -128,7 +132,7 @@ __DEVICE__ float vg_cube(float y)
 // Wrap an angle to -pi..+pi
 __DEVICE__ float vg_wrap(float a)
 {
-    return a - 6.28318530718f * _floorf((a + 3.14159265359f) / 6.28318530718f);
+    return _atan2f(_sinf(a), _cosf(a));
 }
 
 // Raised cosine window around a hue: 1 at the centre, 0 at +-halfwidth
@@ -758,72 +762,52 @@ __DEVICE__ float3 vg_false_color(float3 lin, float rolloff, int outmode)
 // -----------------------------------------------------------------------------
 //  Main
 // -----------------------------------------------------------------------------
-__DEVICE__ float3 transform(int p_Width, int p_Height, int p_X, int p_Y, float p_R, float p_G, float p_B)
+// User settings as plain numbers (DCTL combo boxes are mapped to ints in
+// transform(); the Fusion Fuse fills the same struct from its controls).
+typedef struct
 {
-    int cam = 12;
-    if (p_Input == IN_REC709) cam = 0;
-    else if (p_Input == IN_SLOG3_SG3C) cam = 1;
-    else if (p_Input == IN_SLOG3_SG3) cam = 2;
-    else if (p_Input == IN_VLOG) cam = 3;
-    else if (p_Input == IN_CLOG3) cam = 4;
-    else if (p_Input == IN_APPLELOG) cam = 5;
-    else if (p_Input == IN_DLOG) cam = 6;
-    else if (p_Input == IN_FLOG) cam = 7;
-    else if (p_Input == IN_FLOG2) cam = 8;
-    else if (p_Input == IN_LOGC3) cam = 9;
-    else if (p_Input == IN_LOGC4) cam = 10;
-    else if (p_Input == IN_BMDFILM5) cam = 11;
+    int cam, look, outmode, view;
+    float strength, exposure, temp, tint, contrast, highlights, shadows, blacks, rolloff;
+    float sat, vib, density, tealorange, shtone, hitone, skinunify, skinbright;
+    float skysat, skyhue, skydepth, greenshue, fade, splitpos;
+} VGUI;
 
-    int look = 0;
-    if (p_Look == LOOK_NATURAL) look = 1;
-    else if (p_Look == LOOK_GOLD) look = 2;
-    else if (p_Look == LOOK_TEALORANGE) look = 3;
-    else if (p_Look == LOOK_LUXURY) look = 4;
-    else if (p_Look == LOOK_DESERT) look = 5;
-    else if (p_Look == LOOK_NIGHT) look = 6;
-    else if (p_Look == LOOK_PASTEL) look = 7;
-    else if (p_Look == LOOK_MOODY) look = 8;
-    else if (p_Look == LOOK_VIVID) look = 9;
-    else if (p_Look == LOOK_BW) look = 10;
-
-    int outmode = 0;
-    if (p_Output == OUT_WEB22) outmode = 1;
-    else if (p_Output == OUT_DI) outmode = 2;
-
-    int view = 0;
-    if (p_View == VIEW_SPLIT) view = 1;
-    else if (p_View == VIEW_FALSE) view = 2;
-    else if (p_View == VIEW_SKIN) view = 3;
+__DEVICE__ float3 vg_main(float3 rgb, int px, int width, VGUI U)
+{
+    int cam = U.cam;
+    int look = U.look;
+    int outmode = U.outmode;
+    int view = U.view;
 
     // effective parameters = look x strength + user slider
-    float s = _saturatef(p_Strength / 100.0f);
+    float s = _saturatef(U.strength / 100.0f);
     float u = 0.01f;
     Grade L = vg_look(look);
     Grade G;
-    G.exposure   = L.exposure * s + p_Exposure;
-    G.temp       = vg_mix(L.temp, s, p_Temp * u, -1.0f, 1.0f);
-    G.tint       = vg_mix(L.tint, s, p_Tint * u, -1.0f, 1.0f);
-    G.contrast   = vg_mix(L.contrast, s, p_Contrast * u, -1.0f, 1.0f);
-    G.highlights = vg_mix(L.highlights, s, p_Highlights * u, -1.0f, 1.0f);
-    G.shadows    = vg_mix(L.shadows, s, p_Shadows * u, -1.0f, 1.0f);
-    G.blacks     = vg_mix(L.blacks, s, p_Blacks * u, -1.0f, 1.0f);
-    G.rolloff    = vg_mix(L.rolloff, s, p_Rolloff * u, -1.0f, 1.0f);
-    G.sat        = vg_mix(L.sat, s, p_Sat * u, -1.0f, 1.0f);
-    G.vib        = vg_mix(L.vib, s, p_Vib * u, -1.0f, 1.0f);
-    G.density    = vg_mix(L.density, s, p_Density * u, -1.0f, 1.0f);
-    G.tealorange = vg_mix(L.tealorange, s, p_TealOrange * u, 0.0f, 1.0f);
-    G.shtone     = vg_mix(L.shtone, s, p_ShTone * u, -1.0f, 1.0f);
-    G.hitone     = vg_mix(L.hitone, s, p_HiTone * u, -1.0f, 1.0f);
-    G.skinunify  = vg_mix(L.skinunify, s, p_SkinUnify * u, 0.0f, 1.0f);
-    G.skinbright = vg_mix(L.skinbright, s, p_SkinBright * u, -1.0f, 1.0f);
-    G.skysat     = vg_mix(L.skysat, s, p_SkySat * u, -1.0f, 1.0f);
-    G.skyhue     = vg_mix(L.skyhue, s, p_SkyHue * u, -1.0f, 1.0f);
-    G.skydepth   = vg_mix(L.skydepth, s, p_SkyDepth * u, -1.0f, 1.0f);
-    G.greenshue  = vg_mix(L.greenshue, s, p_GreensHue * u, -1.0f, 1.0f);
-    G.fade       = vg_mix(L.fade, s, p_Fade * u, 0.0f, 1.0f);
+    G.exposure   = L.exposure * s + U.exposure;
+    G.temp       = vg_mix(L.temp, s, U.temp * u, -1.0f, 1.0f);
+    G.tint       = vg_mix(L.tint, s, U.tint * u, -1.0f, 1.0f);
+    G.contrast   = vg_mix(L.contrast, s, U.contrast * u, -1.0f, 1.0f);
+    G.highlights = vg_mix(L.highlights, s, U.highlights * u, -1.0f, 1.0f);
+    G.shadows    = vg_mix(L.shadows, s, U.shadows * u, -1.0f, 1.0f);
+    G.blacks     = vg_mix(L.blacks, s, U.blacks * u, -1.0f, 1.0f);
+    G.rolloff    = vg_mix(L.rolloff, s, U.rolloff * u, -1.0f, 1.0f);
+    G.sat        = vg_mix(L.sat, s, U.sat * u, -1.0f, 1.0f);
+    G.vib        = vg_mix(L.vib, s, U.vib * u, -1.0f, 1.0f);
+    G.density    = vg_mix(L.density, s, U.density * u, -1.0f, 1.0f);
+    G.tealorange = vg_mix(L.tealorange, s, U.tealorange * u, 0.0f, 1.0f);
+    G.shtone     = vg_mix(L.shtone, s, U.shtone * u, -1.0f, 1.0f);
+    G.hitone     = vg_mix(L.hitone, s, U.hitone * u, -1.0f, 1.0f);
+    G.skinunify  = vg_mix(L.skinunify, s, U.skinunify * u, 0.0f, 1.0f);
+    G.skinbright = vg_mix(L.skinbright, s, U.skinbright * u, -1.0f, 1.0f);
+    G.skysat     = vg_mix(L.skysat, s, U.skysat * u, -1.0f, 1.0f);
+    G.skyhue     = vg_mix(L.skyhue, s, U.skyhue * u, -1.0f, 1.0f);
+    G.skydepth   = vg_mix(L.skydepth, s, U.skydepth * u, -1.0f, 1.0f);
+    G.greenshue  = vg_mix(L.greenshue, s, U.greenshue * u, -1.0f, 1.0f);
+    G.fade       = vg_mix(L.fade, s, U.fade * u, 0.0f, 1.0f);
     G.mono       = vg_mix(L.mono, s, 0.0f, 0.0f, 1.0f);
 
-    float3 lin = vg_input(make_float3(p_R, p_G, p_B), cam);
+    float3 lin = vg_input(rgb, cam);
     float3 before = lin;
 
     // exposure and white balance (technical correction)
@@ -834,20 +818,87 @@ __DEVICE__ float3 transform(int p_Width, int p_Height, int p_X, int p_Y, float p
 
     float3 graded = vg_color(vg_tone(lin, G), G);
     int gamut = cam == 0 ? 0 : 1;
-    float3 out = vg_finish(graded, G.rolloff, G.fade, outmode, gamut);
+    float3 res = vg_finish(graded, G.rolloff, G.fade, outmode, gamut);
 
     if (view == 1)
     {
-        float xs = _saturatef(p_SplitPos / 100.0f) * (float)p_Width;
-        float fx = (float)p_X;
+        float xs = _saturatef(U.splitpos / 100.0f) * (float)width;
+        float fx = (float)px;
         if (_fabs(fx - xs) < 1.5f) return make_float3(1.0f, 1.0f, 1.0f);
         if (fx < xs) return vg_finish(before, 0.0f, 0.0f, outmode, gamut);
     }
     else if (view == 3)
     {
         float w = vg_skin_weight(vg_oklab(lin));
-        float g = 0.25f * vg_luma709(out);
-        return make_float3(vg_lerp(g, out.x, w), vg_lerp(g, out.y, w), vg_lerp(g, out.z, w));
+        float g = 0.25f * vg_luma709(res);
+        return make_float3(vg_lerp(g, res.x, w), vg_lerp(g, res.y, w), vg_lerp(g, res.z, w));
     }
-    return out;
+    return res;
+}
+
+// ==== VG CORE END ====
+
+__DEVICE__ float3 transform(int p_Width, int p_Height, int p_X, int p_Y, float p_R, float p_G, float p_B)
+{
+    VGUI U;
+    U.cam = 12;
+    if (p_Input == IN_REC709) U.cam = 0;
+    else if (p_Input == IN_SLOG3_SG3C) U.cam = 1;
+    else if (p_Input == IN_SLOG3_SG3) U.cam = 2;
+    else if (p_Input == IN_VLOG) U.cam = 3;
+    else if (p_Input == IN_CLOG3) U.cam = 4;
+    else if (p_Input == IN_APPLELOG) U.cam = 5;
+    else if (p_Input == IN_DLOG) U.cam = 6;
+    else if (p_Input == IN_FLOG) U.cam = 7;
+    else if (p_Input == IN_FLOG2) U.cam = 8;
+    else if (p_Input == IN_LOGC3) U.cam = 9;
+    else if (p_Input == IN_LOGC4) U.cam = 10;
+    else if (p_Input == IN_BMDFILM5) U.cam = 11;
+
+    U.look = 0;
+    if (p_Look == LOOK_NATURAL) U.look = 1;
+    else if (p_Look == LOOK_GOLD) U.look = 2;
+    else if (p_Look == LOOK_TEALORANGE) U.look = 3;
+    else if (p_Look == LOOK_LUXURY) U.look = 4;
+    else if (p_Look == LOOK_DESERT) U.look = 5;
+    else if (p_Look == LOOK_NIGHT) U.look = 6;
+    else if (p_Look == LOOK_PASTEL) U.look = 7;
+    else if (p_Look == LOOK_MOODY) U.look = 8;
+    else if (p_Look == LOOK_VIVID) U.look = 9;
+    else if (p_Look == LOOK_BW) U.look = 10;
+
+    U.outmode = 0;
+    if (p_Output == OUT_WEB22) U.outmode = 1;
+    else if (p_Output == OUT_DI) U.outmode = 2;
+
+    U.view = 0;
+    if (p_View == VIEW_SPLIT) U.view = 1;
+    else if (p_View == VIEW_FALSE) U.view = 2;
+    else if (p_View == VIEW_SKIN) U.view = 3;
+
+    U.strength = p_Strength;
+    U.exposure = p_Exposure;
+    U.temp = p_Temp;
+    U.tint = p_Tint;
+    U.contrast = p_Contrast;
+    U.highlights = p_Highlights;
+    U.shadows = p_Shadows;
+    U.blacks = p_Blacks;
+    U.rolloff = p_Rolloff;
+    U.sat = p_Sat;
+    U.vib = p_Vib;
+    U.density = p_Density;
+    U.tealorange = p_TealOrange;
+    U.shtone = p_ShTone;
+    U.hitone = p_HiTone;
+    U.skinunify = p_SkinUnify;
+    U.skinbright = p_SkinBright;
+    U.skysat = p_SkySat;
+    U.skyhue = p_SkyHue;
+    U.skydepth = p_SkyDepth;
+    U.greenshue = p_GreensHue;
+    U.fade = p_Fade;
+    U.splitpos = p_SplitPos;
+
+    return vg_main(make_float3(p_R, p_G, p_B), p_X, p_Width, U);
 }

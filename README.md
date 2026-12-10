@@ -1,9 +1,14 @@
 # Vigen Grade — цветокоррекция в один нод для DaVinci Resolve
 
-**Vigen Grade** — плагин (DCTL) для DaVinci Resolve Studio, который за **один нод** превращает
+**Vigen Grade** — плагин для DaVinci Resolve, который за **один нод** превращает
 лог-исходник с камеры в готовую картинку: перевод из лога, экспозиция, баланс белого,
 10 готовых «образов» (looks), понятные ползунки и помощники для контроля экспозиции и кожи.
-Для **бесплатной** версии Resolve те же образы есть в виде LUT.
+
+Работает в **обеих** версиях Resolve:
+- **бесплатная** — эффект **Vigen Grade** для страниц Edit и Fusion, **все те же ползунки**
+  ([установка](#бесплатная-версия-davinci-resolve-эффект-vigen-grade));
+- **Studio** — DCTL-плагин на странице Color ([установка](#установка-davinci-resolve-studio));
+- плюс набор LUT как запасной вариант.
 
 ![Образы на симуляции исходника Sony S-Log3](docs/lookbook.jpg)
 
@@ -13,8 +18,10 @@
 
 | Папка / файл | Что это |
 |---|---|
-| `plugin/VigenGrade.dctl` | **Сам плагин** для DaVinci Resolve **Studio** |
-| `luts/Vigen Grade/` | 32 LUT-файла (.cube 33×33×33) для **бесплатной** версии Resolve |
+| `fuse/VigenGrade.fuse` | **Плагин для бесплатной версии** Resolve (инструмент Fusion, все ползунки) |
+| `fuse/Vigen Grade.setting` | Эффект для страницы **Edit** (обёртка над `VigenGrade.fuse`) |
+| `plugin/VigenGrade.dctl` | Плагин для DaVinci Resolve **Studio** (страница Color) |
+| `luts/Vigen Grade/` | 32 LUT-файла (.cube 33×33×33), запасной вариант без ползунков |
 | `docs/` | Примеры образов и режимов просмотра |
 | `tools/` | Тесты, генератор LUT и примеров (для разработки, тебе не нужен) |
 
@@ -37,7 +44,7 @@
 ## Установка (DaVinci Resolve Studio)
 
 > DCTL-плагины работают **только в DaVinci Resolve Studio** (платная версия).
-> Для бесплатной версии смотри раздел [«Бесплатная версия: LUT»](#бесплатная-версия-davinci-resolve-lut).
+> Для бесплатной версии смотри раздел [«Бесплатная версия: эффект Vigen Grade»](#бесплатная-версия-davinci-resolve-эффект-vigen-grade).
 
 1. Скопируй файл `plugin/VigenGrade.dctl` в папку LUT программы Resolve:
    - **macOS:** `/Library/Application Support/Blackmagic Design/DaVinci Resolve/LUT/`
@@ -164,11 +171,69 @@ Resolve может показывать выпадающие списки и п�
 
 ---
 
-## Бесплатная версия DaVinci Resolve: LUT
+## Бесплатная версия DaVinci Resolve: эффект Vigen Grade
 
-DCTL в бесплатной версии не загружается, поэтому все образы «запечены» в LUT.
+DCTL в бесплатной версии не загружается, а инструменты Fusion (Fuse) — загружаются. Поэтому
+плагин собран ещё и как инструмент Fusion **Vigen Grade**: внутри та же самая математика
+(тот же код, что в DCTL, считается на видеокарте), те же выпадающие списки и **все ползунки**.
 
-**Установка:** скопируй папку `luts/Vigen Grade` в ту же папку LUT, что указана выше, и нажми
+### Установка (один раз)
+
+Закрой Resolve и скопируй два файла из папки `fuse/`:
+
+| Файл | macOS | Windows |
+|---|---|---|
+| `VigenGrade.fuse` | `~/Library/Application Support/Blackmagic Design/DaVinci Resolve/Fusion/Fuses/` | `%APPDATA%\Blackmagic Design\DaVinci Resolve\Support\Fusion\Fuses\` |
+| `Vigen Grade.setting` | `~/Library/Application Support/Blackmagic Design/DaVinci Resolve/Fusion/Templates/Edit/Effects/` | `%APPDATA%\Blackmagic Design\DaVinci Resolve\Support\Fusion\Templates\Edit\Effects\` |
+
+- Если папок `Fuses` или `Templates/Edit/Effects` нет — создай их (с такими же именами).
+- **Mac:** в Finder нажми `Cmd+Shift+G` и вставь путь. **Windows:** вставь путь в адресную строку проводника.
+- Если эффект не появился, положи `Vigen Grade.setting` в общую папку из руководства Resolve:
+  macOS `/Library/Application Support/Blackmagic Design/DaVinci Resolve/Fusion/Templates/Edit/Effects/`,
+  Windows `C:\ProgramData\Blackmagic Design\DaVinci Resolve\Fusion\Templates\Edit\Effects\`.
+
+Запусти Resolve. Настройки проекта те же: **DaVinci YRGB** (не Color Managed), timeline `Rec.709 Gamma 2.4`.
+
+### Способ 1 — страница Edit (проще всего)
+
+1. Открой **Effects** (слева вверху) → **Toolbox → Effects** и найди **Vigen Grade** (можно поиском).
+2. Перетащи эффект:
+   - **на клип** — грейд только этого клипа;
+   - **на Adjustment Clip** над несколькими клипами (Effects → Toolbox → Effects → `Adjustment Clip`,
+     растяни на всю сцену) — один грейд на всю сцену. **Рекомендую так:** меняешь образ в одном месте.
+3. Выдели клип → **Inspector** → вкладка **Effects** → там все настройки Vigen Grade.
+4. Дальше всё как в [Быстром старте](#быстрый-старт-за-минуту): Camera Input → Look → экспозиция по false color.
+
+### Способ 2 — страница Fusion
+
+1. Встань на клип и открой страницу **Fusion**.
+2. Выдели нод **MediaIn1**, нажми `Shift+Space`, напечатай `Vigen` и нажми Enter — инструмент
+   встанет между **MediaIn1** и **MediaOut1**.
+3. Настройки — в **Inspector** справа, сгруппированы по разделам (Tone, Color, Skin…).
+
+### Что важно знать
+
+- **Порядок обработки.** Эффект на клипе (и способ 2) считается **до** страницы Color, а эффект на
+  Adjustment Clip — **после** Color для клипов под ним. Значит, на странице Color не ставь для этих
+  клипов перевод из лога (LUT камеры, Color Space Transform) — Vigen Grade делает это сам.
+  Удобная схема: на Color чуть поправить экспозицию/баланс отдельных клипов в логе (Offset, Temp/Tint),
+  а образ — одним Vigen Grade на Adjustment Clip.
+- **Скорость.** Эффекты Fusion тяжелее, чем нод на странице Color. Если воспроизведение дёргается,
+  включи **Playback → Render Cache → Smart** или работай с прокси.
+- **Если появилась ошибка или чёрный кадр:** страница Fusion → **Workspace → Console**, пришли мне текст оттуда.
+- Fuse-версию я проверял без Resolve: код Fusion загружается через имитацию API Fusion, а
+  ядро для видеокарты компилируется как C, C++ и OpenCL C и даёт **ровно те же пиксели**, что DCTL
+  (140 случайных наборов настроек, расхождение 0). Внутри самого Resolve файл не запускался.
+
+---
+
+## Бесплатная версия: запасной вариант — LUT
+
+Если эффект Fusion по какой-то причине не подходит, все образы «запечены» в LUT
+(без ползунков: только образ на 100%).
+
+**Установка:** скопируй папку `luts/Vigen Grade` в папку LUT (пути в разделе
+[«Установка (Studio)»](#установка-davinci-resolve-studio)) и нажми
 **Project Settings → Color Management → Update Lists**. В меню LUT появится `Vigen Grade` с
 подпапками:
 
@@ -222,9 +287,12 @@ DJI «D-Log M to Rec.709», а в плагине выбери `Rec709 Video - no
 **Как сохранить свой образ?**
 Gallery → правый клик → **Grab Still** (или сохрани как PowerGrade). Все значения ползунков сохраняются.
 
-**Resolve показывает ошибку DCTL.**
+**Resolve показывает ошибку DCTL / Fuse.**
 Плагин проверен компиляцией как C, C++ и OpenCL C, но внутри самого Resolve я его не запускал.
-Если что-то не так, пришли текст ошибки или скриншот.
+Если что-то не так, пришли текст ошибки или скриншот (для Fuse: страница Fusion → Workspace → Console).
+
+**Какую версию выбрать в Studio — DCTL или Fuse?**
+DCTL: он на странице Color, быстрее и удобнее копируется между клипами. Результат у них одинаковый.
 
 **Производительность.**
 Вся математика попиксельная, без размытий и выборок соседних пикселей, поэтому плагин лёгкий
@@ -272,11 +340,20 @@ Gallery → правый клик → **Grab Still** (или сохрани ка
 - порядок оттенков: ни один образ не меняет местами оттенки на цветовом круге;
 - нет NaN/Inf и выхода за 0…1 во всех 1716 комбинациях камера × образ × выход × режим.
 
+**Проверки Fuse-версии** (`python3 tools/test_fuse.py`):
+- файлы в `fuse/` соответствуют текущему `VigenGrade.dctl`;
+- синтаксис Lua; загрузка `.fuse` и `.setting` через имитацию API Fusion: все элементы управления,
+  пункты списков, диапазоны и значения по умолчанию совпадают с DCTL;
+- ядро для видеокарты компилируется как C99, C++14 и OpenCL C;
+- ядро даёт те же пиксели, что DCTL, на 140 случайных наборах настроек (все камеры, образы, режимы).
+
 ### Для разработки
 
 ```bash
 pip install numpy colour-science scikit-image pillow
-python3 tools/test_vigengrade.py     # все проверки
+python3 tools/test_vigengrade.py     # проверки DCTL
+python3 tools/make_fuse.py           # пересобрать fuse/ из VigenGrade.dctl
+python3 tools/test_fuse.py           # проверки Fuse-версии (нужны luajit и luac5.1)
 python3 tools/make_luts.py           # пересобрать LUT
 python3 tools/make_lookbook.py       # пересобрать docs/lookbook.jpg
 python3 tools/make_views.py          # пересобрать docs/views.jpg
@@ -284,7 +361,8 @@ python3 tools/make_views.py          # пересобрать docs/views.jpg
 
 `tools/vgharness.py` компилирует **тот же самый** `VigenGrade.dctl` в обычную библиотеку
 (через небольшую прослойку, заменяющую встроенные функции DCTL), поэтому тесты, LUT и картинки
-всегда соответствуют плагину один в один.
+всегда соответствуют плагину один в один. Вся математика лежит в DCTL между метками
+`VG CORE BEGIN` / `VG CORE END`; `tools/make_fuse.py` копирует её в ядро Fuse без изменений.
 
 Примеры в `docs/` сделаны на свободных фото из scikit-image (NASA, public domain / CC0),
 переведённых в симуляцию исходника Sony S-Log3.

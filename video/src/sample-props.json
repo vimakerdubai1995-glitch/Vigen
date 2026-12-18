@@ -1,0 +1,20 @@
+{
+  "fps": 30,
+  "duration": 14,
+  "showProgress": true,
+  "brand": {"name": "JET CAR", "handle": "", "accent": "#22D3EE", "accent2": "#E8322B", "bg": "#07090D"},
+  "scenes": [
+    {"type": "hero", "start": 0, "end": 3.2, "title": "Суперкар, который едет по воде", "accent": ["по воде"]},
+    {"type": "counter", "start": 3.2, "end": 6, "value": 120, "max": 140, "suffix": "км/ч", "label": "по воде", "note": "по данным производителя"},
+    {"type": "compare", "start": 6, "end": 9, "left": {"title": "Суперкар", "items": ["Пробки", "Сотни тысяч $"]}, "right": {"title": "Джет-кар", "items": ["Открытая вода", "от $28 000"]}},
+    {"type": "card", "start": 9, "end": 11.2, "title": "Конфигуратор", "badge": "Цена", "rows": [{"label": "Места", "value": "2"}, {"label": "Цена", "value": "$28–40 тыс.", "highlight": true}]},
+    {"type": "cta", "start": 11.2, "end": 14, "keyword": "ЦЕНА", "sub": "пришлю комплектации и цены"}
+  ],
+  "words": [
+    {"text": "Суперкар,", "start": 0.2, "end": 0.8},
+    {"text": "который", "start": 0.8, "end": 1.2},
+    {"text": "едет", "start": 1.2, "end": 1.6},
+    {"text": "по", "start": 1.6, "end": 1.8, "accent": true},
+    {"text": "воде.", "start": 1.8, "end": 2.4, "accent": true}
+  ]
+}

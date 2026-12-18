@@ -1,0 +1,71 @@
+# Контент-система «Ночная смена» — настройки.
+# Ключи и токены сюда НЕ пишем — они в .env (см. .env.example).
+
+niche:
+  name: "Джет-кары в Дубае — суперкары на воде"
+  language: ru                 # язык роликов: ru / en / ar
+  audience: "состоятельные покупатели в ОАЭ и СНГ, владельцы вилл у воды, прокатные компании, яхт-клубы"
+  goal: "заявки в директ: человек пишет ключевое слово в комментариях"
+  videos_per_day: 5
+
+research:
+  # Чьи рилсы смотреть: близкие ниши, где уже есть хиты (заполните своими).
+  accounts: []                 # например: ["аккаунт_про_гидроциклы", "аккаунт_про_яхты_дубая"]
+  hashtags: [jetcar, jetski, dubaimarina, supercarsdubai, yachtlife, waterjetcar]
+  per_account: 30
+  per_hashtag: 60
+  outlier_ratio: 3             # «залетевший» = в N раз больше медианы автора
+  min_views: 10000
+  min_author_posts: 5          # меньше роликов у автора — медиана ненадёжна
+  max_age_days: 180
+  per_night: 5                 # сколько хитов разбирать за ночь
+  apify:
+    reel_actor: apify/instagram-reel-scraper
+    hashtag_actor: apify/instagram-hashtag-scraper
+  # cookies_file: research/cookies.txt   # для yt-dlp, если Instagram просит вход
+
+transcribe:
+  provider: elevenlabs         # elevenlabs | openai | faster-whisper | none
+  model: scribe_v1
+  # language: ru
+
+voice:
+  provider: rhvoice            # rhvoice (черновик, бесплатно) | elevenlabs (клон вашего голоса) | espeak
+  scene_gap: 0.12              # пауза между сценами, с
+  lead_in: 0.15
+  tail: 1.4                    # сколько держать последнюю сцену после голоса
+  rhvoice:
+    voice: aleksandr-hq
+    rate: 130
+  elevenlabs:
+    # voice_id: ""             # или ELEVENLABS_VOICE_ID в .env
+    model: eleven_multilingual_v2
+    stability: 0.45
+    similarity_boost: 0.8
+    style: 0.15
+    speed: 1.05
+
+brand:
+  name: "JET CAR"
+  handle: ""
+  accent: "#22D3EE"            # бирюза воды — подсветка слов и цифр
+  accent2: "#E8322B"           # цвет корпуса джет-кара
+  bg: "#07090D"
+
+render:
+  fps: 30
+  progress_bar: true
+  # music: footage/music/track.mp3   # только музыка, на которую у вас есть права
+  music_volume: 0.12
+  # concurrency: 3
+  # browser_executable: ""     # путь к Chrome, если Remotion не может скачать свой
+
+instagram:
+  mode: approve                # approve — ждать вашего «выкладывай» | auto — публиковать само
+  graph_host: graph.facebook.com   # или graph.instagram.com при входе через Instagram
+  api_version: v23.0
+  share_to_feed: true
+  post_times: ["09:00", "12:30", "16:00", "19:00", "21:30"]   # по Дубаю
+
+learn:
+  hit_ratio: 2.0               # наш ролик «залетел», если просмотров ≥ 2× медианы аккаунта

@@ -1,0 +1,73 @@
+{
+  "id": "2026-12-18-03-jetcar-vs-jetski",
+  "topic": "Jet car vs jet ski",
+  "format": "все делают X → знакомство → сравнение → цифра → CTA",
+  "based_on": [
+    "night-shift-ref"
+  ],
+  "language": "en",
+  "caption": "Everyone in Dubai rents a jet ski. Almost nobody has seen this 🌊\n\nJet car: two seats, supercar looks, up to 120 km/h*.\nComment “DRIVE” and I'll send you prices.\n\n*manufacturer's claim\n\n#jetcar #dubai #dubaimarina #supercar #jetski #palmjumeirah #uae #boatlife",
+  "scenes": [
+    {
+      "type": "title",
+      "kicker": "Dubai Marina",
+      "text": "Everyone rents a jet ski",
+      "accent": [
+        "jet ski"
+      ],
+      "voice": "Everyone in Dubai Marina rents a jet ski. Almost nobody knows this exists."
+    },
+    {
+      "type": "hero",
+      "title": "Meet the jet car",
+      "accent": [
+        "jet car"
+      ],
+      "voice": "Meet the jet car: a supercar body, built for the water."
+    },
+    {
+      "type": "compare",
+      "left": {
+        "title": "Jet ski",
+        "items": [
+          "You sit on it",
+          "Seen it before",
+          "One in the crowd"
+        ]
+      },
+      "right": {
+        "title": "Jet car",
+        "items": [
+          "You sit in it",
+          "Supercar looks",
+          "Every head turns"
+        ]
+      },
+      "accent": [
+        "in it"
+      ],
+      "voice": "On a jet ski, you sit on it. In a jet car, you sit in it — two seats, supercar looks, and every head on the beach turns."
+    },
+    {
+      "type": "counter",
+      "value": 120,
+      "max": 140,
+      "suffix": "km/h",
+      "label": "on the water",
+      "note": "manufacturer's claim",
+      "accent": [
+        "120 km/h"
+      ],
+      "voice": "And it's not just for show: the manufacturer claims up to {120 km/h|a hundred and twenty kilometers an hour}."
+    },
+    {
+      "type": "cta",
+      "keyword": "DRIVE",
+      "sub": "I'll DM you prices and configurations",
+      "accent": [
+        "drive"
+      ],
+      "voice": "Want to try it? Comment “drive” and I'll send you prices."
+    }
+  ]
+}

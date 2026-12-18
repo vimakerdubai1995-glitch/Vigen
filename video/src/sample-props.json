@@ -2,19 +2,106 @@
   "fps": 30,
   "duration": 14,
   "showProgress": true,
-  "brand": {"name": "JET CAR", "handle": "", "accent": "#22D3EE", "accent2": "#E8322B", "bg": "#07090D"},
+  "brand": {
+    "name": "JET CAR",
+    "handle": "",
+    "accent": "#22D3EE",
+    "accent2": "#E8322B",
+    "bg": "#07090D",
+    "lang": "en"
+  },
   "scenes": [
-    {"type": "hero", "start": 0, "end": 3.2, "title": "Суперкар, который едет по воде", "accent": ["по воде"]},
-    {"type": "counter", "start": 3.2, "end": 6, "value": 120, "max": 140, "suffix": "км/ч", "label": "по воде", "note": "по данным производителя"},
-    {"type": "compare", "start": 6, "end": 9, "left": {"title": "Суперкар", "items": ["Пробки", "Сотни тысяч $"]}, "right": {"title": "Джет-кар", "items": ["Открытая вода", "от $28 000"]}},
-    {"type": "card", "start": 9, "end": 11.2, "title": "Конфигуратор", "badge": "Цена", "rows": [{"label": "Места", "value": "2"}, {"label": "Цена", "value": "$28–40 тыс.", "highlight": true}]},
-    {"type": "cta", "start": 11.2, "end": 14, "keyword": "ЦЕНА", "sub": "пришлю комплектации и цены"}
+    {
+      "type": "hero",
+      "start": 0,
+      "end": 3.2,
+      "title": "A supercar on water",
+      "accent": [
+        "on water"
+      ]
+    },
+    {
+      "type": "counter",
+      "start": 3.2,
+      "end": 6,
+      "value": 120,
+      "max": 140,
+      "suffix": "km/h",
+      "label": "on the water",
+      "note": "manufacturer's claim"
+    },
+    {
+      "type": "compare",
+      "start": 6,
+      "end": 9,
+      "left": {
+        "title": "Supercar",
+        "items": [
+          "Traffic",
+          "Six figures"
+        ]
+      },
+      "right": {
+        "title": "Jet car",
+        "items": [
+          "Open water",
+          "From $28,000"
+        ]
+      }
+    },
+    {
+      "type": "card",
+      "start": 9,
+      "end": 11.2,
+      "title": "Configurator",
+      "badge": "Price",
+      "rows": [
+        {
+          "label": "Seats",
+          "value": "2"
+        },
+        {
+          "label": "Price",
+          "value": "$28k–40k",
+          "highlight": true
+        }
+      ]
+    },
+    {
+      "type": "cta",
+      "start": 11.2,
+      "end": 14,
+      "keyword": "PRICE",
+      "sub": "I'll DM you every configuration"
+    }
   ],
   "words": [
-    {"text": "Суперкар,", "start": 0.2, "end": 0.8},
-    {"text": "который", "start": 0.8, "end": 1.2},
-    {"text": "едет", "start": 1.2, "end": 1.6},
-    {"text": "по", "start": 1.6, "end": 1.8, "accent": true},
-    {"text": "воде.", "start": 1.8, "end": 2.4, "accent": true}
+    {
+      "text": "This",
+      "start": 0.2,
+      "end": 0.45
+    },
+    {
+      "text": "supercar",
+      "start": 0.45,
+      "end": 1.0
+    },
+    {
+      "text": "drives",
+      "start": 1.0,
+      "end": 1.4
+    },
+    {
+      "text": "on",
+      "start": 1.4,
+      "end": 1.6,
+      "accent": true
+    },
+    {
+      "text": "water.",
+      "start": 1.6,
+      "end": 2.2,
+      "accent": true
+    }
   ]
 }

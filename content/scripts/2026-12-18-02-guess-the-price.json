@@ -1,0 +1,72 @@
+{
+  "id": "2026-12-18-02-guess-the-price",
+  "topic": "How much does a supercar on water cost",
+  "format": "вопрос-загадка → подсказка → цифра → диапазон → CTA",
+  "based_on": [
+    "night-shift-ref"
+  ],
+  "language": "en",
+  "caption": "Guess the price of a supercar that drives on water 👀\n\nIt starts at $28,000. Fully loaded — around $40,000.\nComment “PRICE” and I'll send you what's inside every configuration.\n\n#jetcar #dubai #dubaimarina #supercar #jetski #palmjumeirah #uae #boatlife",
+  "scenes": [
+    {
+      "type": "hero",
+      "kicker": "Guess the price",
+      "title": "How much is it?",
+      "accent": [
+        "much"
+      ],
+      "voice": "How much would you pay for a supercar that drives on water?"
+    },
+    {
+      "type": "title",
+      "text": "Less than you think",
+      "accent": [
+        "Less"
+      ],
+      "voice": "Here's a hint: way less than you think."
+    },
+    {
+      "type": "counter",
+      "value": 28000,
+      "prefix": "$",
+      "label": "starting price",
+      "accent": [
+        "$28,000"
+      ],
+      "voice": "It starts at {$28,000|twenty-eight thousand dollars}."
+    },
+    {
+      "type": "card",
+      "title": "Configurator",
+      "badge": "Two prices",
+      "rows": [
+        {
+          "label": "Base",
+          "value": "$28,000"
+        },
+        {
+          "label": "Fully loaded",
+          "value": "$40,000",
+          "highlight": true
+        },
+        {
+          "label": "Seats",
+          "value": "2"
+        }
+      ],
+      "accent": [
+        "$40,000"
+      ],
+      "voice": "Fully loaded, it's around {$40,000|forty thousand dollars}. Same supercar looks — the difference is the configuration."
+    },
+    {
+      "type": "cta",
+      "keyword": "PRICE",
+      "sub": "I'll DM you what's inside every configuration",
+      "accent": [
+        "price"
+      ],
+      "voice": "Comment “price” and I'll show you what you get for each."
+    }
+  ]
+}

@@ -6,7 +6,7 @@
   espeak     — запасной локальный синтез
 
 В тексте озвучки можно писать {как показать|как произнести}:
-  «Разгон до {120 км/ч|ста двадцати километров в час}» — в субтитрах будет «120 км/ч».
+  «Up to {120 km/h|a hundred and twenty kilometers an hour}» — в субтитрах будет «120 km/h».
 """
 from __future__ import annotations
 
@@ -113,11 +113,11 @@ def _local_tts(spoken_text: str, tmp: Path, idx: int, cfg: dict, provider: str) 
         raw = tmp / f"s{idx}_{j}_raw.wav"
         if provider == "rhvoice":
             rc = cfg.get("rhvoice", {})
-            subprocess.run(["RHVoice-test", "-p", rc.get("voice", "aleksandr-hq"), "-r", str(rc.get("rate", 110)),
+            subprocess.run(["RHVoice-test", "-p", rc.get("voice", "alan"), "-r", str(rc.get("rate", 108)),
                             "-o", str(raw)], input=clause, text=True, check=True, capture_output=True)
         else:
             ec = cfg.get("espeak", {})
-            subprocess.run(["espeak-ng", "-v", ec.get("voice", "ru"), "-s", str(ec.get("speed", 170)),
+            subprocess.run(["espeak-ng", "-v", ec.get("voice", "en-us"), "-s", str(ec.get("speed", 170)),
                             "-w", str(raw), clause], check=True, capture_output=True)
         wav = tmp / f"s{idx}_{j}.wav"
         d = _to_wav(raw, wav, trim=True)
@@ -241,8 +241,12 @@ def synthesize(script: dict, out_dir: Path) -> dict:
                     k += max(1, d["n"])
                     if not chunk:
                         break
-                    words.append({"text": d["text"], "start": round(cursor + chunk[0]["start"], 3),
-                                  "end": round(cursor + chunk[-1]["end"], 3), "accent": d["accent"]})
+                    word = {"text": d["text"], "start": round(cursor + chunk[0]["start"], 3),
+                            "end": round(cursor + chunk[-1]["end"], 3), "accent": d["accent"]}
+                    own = {norm(k): v for k, v in (sc.get("colors") or {}).items()}.get(norm(d["text"]))
+                    if own:
+                        word["color"] = own
+                    words.append(word)
                 timeline_parts += parts
                 cursor += seg
             else:

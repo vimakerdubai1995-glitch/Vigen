@@ -87,7 +87,9 @@ def cmd_research(a):
 
 def cmd_render(a):
     from .render import render
-    frames = [int(x) for x in a.preview.split(",")] if a.preview else None
+    frames = None
+    if a.preview:
+        frames = "auto" if a.preview == "auto" else [int(x) for x in a.preview.split(",")]
     for s in a.scripts:
         render(Path(s), frames)
 
@@ -130,7 +132,7 @@ def main(argv=None):
     p.set_defaults(f=cmd_research)
     p = sub.add_parser("render", help="сценарий JSON → MP4")
     p.add_argument("scripts", nargs="+")
-    p.add_argument("--preview", help="только кадры-превью, например 30,200,600")
+    p.add_argument("--preview", help="только кадры-превью: auto (по кадру из каждой сцены) или номера кадров 30,200,600")
     p.set_defaults(f=cmd_render)
     p = sub.add_parser("publish", help="опубликовать следующий ролик из очереди (или указанный)")
     p.add_argument("video", nargs="?")

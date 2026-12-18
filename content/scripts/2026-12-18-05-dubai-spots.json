@@ -1,0 +1,60 @@
+{
+  "id": "2026-12-18-05-dubai-spots",
+  "topic": "3 places in Dubai where a jet car belongs",
+  "format": "список из 3 мест → по сцене на место → CTA",
+  "based_on": [
+    "night-shift-ref"
+  ],
+  "language": "en",
+  "caption": "3 places in Dubai where a jet car just makes sense 🌇\n\n1. Dubai Marina\n2. Around the Palm\n3. Golden hour with the Burj Al Arab behind you\n\nComment “PRICE” and I'll send you every configuration.\n\n#jetcar #dubai #dubaimarina #supercar #jetski #palmjumeirah #uae #boatlife",
+  "scenes": [
+    {
+      "type": "title",
+      "kicker": "Dubai",
+      "text": "3 places a jet car belongs",
+      "accent": [
+        "belongs"
+      ],
+      "voice": "Three places in Dubai where a jet car just makes sense."
+    },
+    {
+      "type": "hero",
+      "kicker": "#1",
+      "title": "Dubai Marina",
+      "accent": [
+        "Marina"
+      ],
+      "voice": "Number one: Dubai Marina. Towers on both sides, and every balcony is watching you."
+    },
+    {
+      "type": "title",
+      "kicker": "#2",
+      "text": "Around the Palm",
+      "accent": [
+        "Palm"
+      ],
+      "voice": "Number two: around the Palm. Villas, beaches, and people who know exactly what a supercar is worth."
+    },
+    {
+      "type": "hero",
+      "kicker": "#3",
+      "title": "Golden hour",
+      "subtitle": "with the Burj Al Arab behind you",
+      "accent": [
+        "Golden",
+        "hour"
+      ],
+      "color": "#F5C518",
+      "voice": "And number three: golden hour, with the Burj Al Arab behind you. That's the shot everyone will ask about."
+    },
+    {
+      "type": "cta",
+      "keyword": "PRICE",
+      "sub": "I'll DM you every configuration and price",
+      "accent": [
+        "price"
+      ],
+      "voice": "Which one is first? Comment “price” and I'll send you every configuration."
+    }
+  ]
+}

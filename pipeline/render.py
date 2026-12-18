@@ -37,8 +37,8 @@ def validate(script: dict) -> list[str]:
         if t == "cta" and not s.get("keyword"):
             errs.append(f"сцена {i}: cta без keyword")
     words = sum(len(s.get("voice", "").split()) for s in scenes)
-    if words > 170:
-        errs.append(f"слишком длинный текст ({words} слов) — для рилса держите 60–140")
+    if words > 150:
+        errs.append(f"слишком длинный текст ({words} слов) — для рилса держите 50–120")
     return errs
 
 
@@ -70,7 +70,7 @@ def _srt(words: list[dict], path: Path) -> None:
     path.write_text("\n".join(lines), encoding="utf-8")
 
 
-def render(script_path: Path, preview_frames: list[int] | None = None) -> Path:
+def render(script_path: Path, preview_frames: list[int] | str | None = None) -> Path:
     script_path = Path(script_path)
     script = read_json(script_path)
     errs = validate(script)
@@ -93,13 +93,14 @@ def render(script_path: Path, preview_frames: list[int] | None = None) -> Path:
             s = {**s, "src": f"job/media/{src.name}"}
         scenes.append(s)
 
-    brand = {**cfg.get("brand", {}), **script.get("brand", {})}
+    brand = {**cfg.get("brand", {}), **script.get("brand", {}),
+             "lang": script.get("language") or cfg.get("niche", {}).get("language", "en")}
     props = {
         "fps": int(rcfg.get("fps", 30)),
         "duration": tl["duration"],
         "audio": "job/voice.wav",
         "showProgress": bool(rcfg.get("progress_bar", True)),
-        "brand": {k: brand[k] for k in ("name", "handle", "accent", "accent2", "bg") if k in brand},
+        "brand": {k: brand[k] for k in ("name", "handle", "accent", "accent2", "bg", "lang") if k in brand},
         "scenes": scenes,
         "words": tl["words"],
     }
@@ -125,12 +126,25 @@ def render(script_path: Path, preview_frames: list[int] | None = None) -> Path:
 
     OUTPUT.mkdir(parents=True, exist_ok=True)
     if preview_frames:
+        fps = props["fps"]
+        if preview_frames == "auto":  # по кадру из каждой сцены, на 70 % её длины
+            preview_frames = [int((s["start"] + (s["end"] - s["start"]) * 0.7) * fps) for s in scenes]
+        for old in jobdir.glob("preview_*.png"):
+            old.unlink()
+        shots = []
         for f in preview_frames:
             out = jobdir / f"preview_{f:05d}.png"
             subprocess.run(base + ["still", "src/index.ts", "Reel", str(out), f"--frame={f}"] + extra,
                            cwd=VIDEO_APP, check=True)
-        info(f"Превью кадров: {jobdir.relative_to(ROOT)}")
-        return jobdir
+            shots.append(out)
+        sheet = jobdir / "preview.jpg"
+        inputs = sum((["-i", str(p)] for p in shots), [])
+        chain = "".join(f"[{i}]scale=360:-1[v{i}];" for i in range(len(shots)))
+        chain += "".join(f"[v{i}]" for i in range(len(shots))) + f"hstack={len(shots)}" if len(shots) > 1 else "[v0]null"
+        subprocess.run(["ffmpeg", "-v", "error", "-y", *inputs, "-filter_complex", chain.rstrip(";"), str(sheet)], check=True)
+        shutil.rmtree(JOB, ignore_errors=True)
+        info(f"Превью: {sheet.relative_to(ROOT)}")
+        return sheet
 
     out = OUTPUT / f"{sid}.mp4"
     info(f"Рендер {sid} ({tl['duration']:.1f} с)…")

@@ -27,7 +27,8 @@ const rand = (i: number) => {
   return s - Math.floor(s);
 };
 
-export const JetCar: React.FC<{brand: Brand; t: number; frame: number}> = ({brand, t, frame}) => {
+export const JetCar: React.FC<{brand: Brand; t: number; frame: number; color?: string}> = ({brand, t, frame, color}) => {
+  const body = color ?? brand.accent2;
   const bob = Math.sin(t * 2.2) * 6;
   const pitch = Math.sin(t * 2.2 + 0.9) * 1.1;
   const spray = Array.from({length: 46}, (_, i) => {
@@ -82,7 +83,7 @@ export const JetCar: React.FC<{brand: Brand; t: number; frame: number}> = ({bran
         <path d="M 96 194 L 90 166 Q 90 160 98 160 L 176 158 Q 182 158 180 165 L 172 188 Z" fill="#111" />
         <path
           d="M 70 270 L 76 214 Q 80 196 102 193 L 300 188 C 352 184 392 134 470 125 C 545 117 605 130 662 172 C 726 193 818 202 882 213 C 928 222 956 238 960 254 C 961 265 948 272 922 274 L 92 276 Z"
-          fill={brand.accent2}
+          fill={body}
         />
         <path
           d="M 70 270 L 76 214 Q 80 196 102 193 L 300 188 C 352 184 392 134 470 125 C 545 117 605 130 662 172 C 726 193 818 202 882 213 C 928 222 956 238 960 254 C 961 265 948 272 922 274 L 92 276 Z"
@@ -90,7 +91,7 @@ export const JetCar: React.FC<{brand: Brand; t: number; frame: number}> = ({bran
         />
         <path d="M 404 180 C 434 146 482 134 540 133 C 588 134 618 148 646 176 C 600 178 470 180 404 180 Z" fill="url(#glass)" />
         <path d="M 430 168 C 460 148 500 141 540 140" stroke="#fff" strokeOpacity={0.35} strokeWidth={4} fill="none" />
-        <path d="M 524 133 L 516 180" stroke={brand.accent2} strokeWidth={9} />
+        <path d="M 524 133 L 516 180" stroke={body} strokeWidth={9} />
         <path d="M 300 236 C 380 220 470 220 566 240 C 470 232 382 233 312 248 Z" fill="#000" opacity={0.38} />
         <path d="M 110 206 C 300 199 600 197 900 223" stroke="#fff" strokeOpacity={0.35} strokeWidth={3} fill="none" />
         <path d="M 642 176 L 668 167 L 675 178 L 650 185 Z" fill="#111" />
@@ -122,11 +123,12 @@ export const Hero: React.FC<{scene: HeroScene; brand: Brand}> = ({scene, brand})
   const {fps} = useVideoConfig();
   const t = frame / fps;
   const carIn = ease(frame, 0, 18);
+  const look = scene.color ? {...brand, accent: scene.color} : brand;
   return (
     <Stage kicker={scene.kicker} brand={brand}>
-      {scene.title ? <PopText text={scene.title} accent={scene.accent} brand={brand} size={104} /> : null}
+      {scene.title ? <PopText text={scene.title} accent={scene.accent} brand={look} size={104} /> : null}
       <div style={{transform: `translateX(${(1 - carIn) * -700}px)`, marginTop: 30}}>
-        <JetCar brand={brand} t={t} frame={frame} />
+        <JetCar brand={brand} t={t} frame={frame} color={scene.color} />
       </div>
       {scene.subtitle ? (
         <div

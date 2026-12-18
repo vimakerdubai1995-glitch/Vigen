@@ -1,0 +1,107 @@
+{
+  "id": "2026-12-18-01-jetcar-traffic",
+  "topic": "A supercar that never gets stuck in traffic",
+  "format": "hero → цифра → сравнение → карточка → для кого → CTA",
+  "based_on": [
+    "night-shift-ref"
+  ],
+  "language": "en",
+  "caption": "A supercar that never gets stuck in traffic 🌊\n\nUp to 120 km/h on the water*, two seats, from $28,000.\nComment “PRICE” and I'll send you every configuration.\n\n*manufacturer's claim\n\n#jetcar #dubai #dubaimarina #supercar #jetski #palmjumeirah #uae #boatlife",
+  "scenes": [
+    {
+      "type": "hero",
+      "kicker": "Dubai",
+      "title": "A supercar on water",
+      "accent": [
+        "on water"
+      ],
+      "voice": "This supercar never gets stuck in traffic — because it drives on water."
+    },
+    {
+      "type": "counter",
+      "value": 120,
+      "max": 140,
+      "suffix": "km/h",
+      "label": "on the water",
+      "note": "manufacturer's claim",
+      "accent": [
+        "120 km/h"
+      ],
+      "voice": "The manufacturer claims up to {120 km/h|a hundred and twenty kilometers an hour}."
+    },
+    {
+      "type": "compare",
+      "left": {
+        "title": "Supercar",
+        "items": [
+          "Six figures",
+          "Sheikh Zayed traffic",
+          "One on every corner"
+        ]
+      },
+      "right": {
+        "title": "Jet car",
+        "items": [
+          "From $28,000",
+          "Open water",
+          "Heads turn"
+        ]
+      },
+      "accent": [
+        "$28,000"
+      ],
+      "voice": "A regular supercar costs six figures and sits in traffic on Sheikh Zayed Road. A jet car starts at {$28,000|twenty-eight thousand dollars} — and the only traffic is waves."
+    },
+    {
+      "type": "card",
+      "title": "Configurator",
+      "badge": "Two seats",
+      "rows": [
+        {
+          "label": "Seats",
+          "value": "2"
+        },
+        {
+          "label": "Top speed",
+          "value": "up to 120 km/h"
+        },
+        {
+          "label": "Style",
+          "value": "Supercar"
+        },
+        {
+          "label": "Price",
+          "value": "$28k–40k",
+          "highlight": true
+        }
+      ],
+      "accent": [
+        "$40,000"
+      ],
+      "voice": "Two seats, supercar looks, and the price depends on the configuration: from {28|twenty-eight} to {$40,000|forty thousand dollars}."
+    },
+    {
+      "type": "checklist",
+      "title": "Who it's for",
+      "items": [
+        "A villa on the water",
+        "Tourist rentals",
+        "Yacht clubs",
+        "Bored of jet skis"
+      ],
+      "accent": [
+        "bored"
+      ],
+      "voice": "For a villa on the water, for tourist rentals, for yacht clubs — and for anyone who's bored of jet skis."
+    },
+    {
+      "type": "cta",
+      "keyword": "PRICE",
+      "sub": "I'll DM you every configuration and price",
+      "accent": [
+        "price"
+      ],
+      "voice": "Comment “price” and I'll send you every configuration."
+    }
+  ]
+}

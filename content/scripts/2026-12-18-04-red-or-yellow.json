@@ -1,0 +1,65 @@
+{
+  "id": "2026-12-18-04-red-or-yellow",
+  "topic": "Red or yellow — which one would you take",
+  "format": "вопрос-выбор → вариант 1 → вариант 2 → голосование в комментариях",
+  "based_on": [
+    "night-shift-ref"
+  ],
+  "language": "en",
+  "caption": "Same supercar body. One choice. 🔴 or 🟡?\n\nTell me in the comments — I'll send prices for both.\n\n#jetcar #dubai #dubaimarina #supercar #jetski #palmjumeirah #uae #boatlife",
+  "scenes": [
+    {
+      "type": "title",
+      "text": "Red or yellow?",
+      "accent": [],
+      "voice": "Two jet cars. Same supercar body. One choice: red or yellow?",
+      "colors": {
+        "red": "#E8322B",
+        "yellow": "#F5C518"
+      }
+    },
+    {
+      "type": "hero",
+      "kicker": "Option 1",
+      "title": "Red",
+      "accent": [
+        "red"
+      ],
+      "color": "#E8322B",
+      "subtitle": "The classic. Looks fast even at the dock.",
+      "voice": "Red is the classic. It looks fast even when it's tied up at the marina.",
+      "colors": {
+        "red": "#E8322B"
+      }
+    },
+    {
+      "type": "hero",
+      "kicker": "Option 2",
+      "title": "Yellow",
+      "accent": [
+        "yellow"
+      ],
+      "color": "#F5C518",
+      "subtitle": "Impossible to miss from anywhere on the Palm.",
+      "voice": "Yellow is impossible to miss. You'll spot it from the other side of the Palm.",
+      "colors": {
+        "yellow": "#F5C518"
+      }
+    },
+    {
+      "type": "cta",
+      "text": "Which one is yours?",
+      "keyword": "RED / YELLOW",
+      "sub": "Comment and I'll send you prices for both",
+      "accent": [
+        "red",
+        "yellow"
+      ],
+      "voice": "So which one are you taking? Drop red or yellow in the comments.",
+      "colors": {
+        "red": "#E8322B",
+        "yellow": "#F5C518"
+      }
+    }
+  ]
+}

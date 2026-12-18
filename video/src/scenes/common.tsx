@@ -62,7 +62,8 @@ export const PopText: React.FC<{
   size?: number;
   delay?: number;
   stagger?: number;
-}> = ({text, accent, brand, size = 112, delay = 0, stagger = 3}) => {
+  colors?: Record<string, string>;
+}> = ({text, accent, brand, size = 112, delay = 0, stagger = 3, colors}) => {
   const frame = useCurrentFrame();
   const {fps} = useVideoConfig();
   const acc = accentSet(accent);
@@ -71,7 +72,9 @@ export const PopText: React.FC<{
     <div style={{maxWidth: 940, textAlign: 'center', textWrap: 'balance'} as React.CSSProperties}>
       {words.map((w, i) => {
         const p = pop(frame, fps, delay + i * stagger);
+        const own = colors?.[normalize(w)];
         const isAccent = acc.has(normalize(w));
+        const tint = own ?? (isAccent ? brand.accent : undefined);
         return (
           <span
             key={i}
@@ -81,12 +84,12 @@ export const PopText: React.FC<{
               fontSize: size,
               lineHeight: 1.04,
               letterSpacing: -1.5,
-              color: isAccent ? brand.accent : '#fff',
+              color: tint ?? '#fff',
               display: 'inline-block',
               margin: `0 ${size * 0.13}px`,
               opacity: Math.min(1, p * 1.4),
               transform: `translateY(${(1 - p) * 60}px) scale(${0.7 + 0.3 * p})`,
-              textShadow: isAccent ? `0 0 50px ${brand.accent}77` : '0 6px 30px rgba(0,0,0,0.5)',
+              textShadow: tint ? `0 0 50px ${tint}77` : '0 6px 30px rgba(0,0,0,0.5)',
             }}
           >
             {w}

@@ -26,5 +26,12 @@ export const normalize = (s: string) => s.toLowerCase().replace(/[^\p{L}\p{N}$%+
 export const accentSet = (accent?: string[]) =>
   new Set((accent ?? []).flatMap((a) => a.split(/\s+/)).map(normalize).filter(Boolean));
 
-export const formatNumber = (n: number, decimals = 0) =>
-  new Intl.NumberFormat('ru-RU', {minimumFractionDigits: decimals, maximumFractionDigits: decimals}).format(n);
+export const formatNumber = (n: number, decimals = 0, lang = 'en') =>
+  new Intl.NumberFormat(lang === 'ru' ? 'ru-RU' : 'en-US', {minimumFractionDigits: decimals, maximumFractionDigits: decimals}).format(n);
+
+// Надписи, которые шаблон рисует сам (остальной текст приходит из сценария).
+const STRINGS: Record<string, Record<string, string>> = {
+  en: {comment: 'Comment', placeholder: 'Add a comment…', send: 'Post'},
+  ru: {comment: 'Напиши в комментариях', placeholder: 'Комментарий…', send: 'Отправить'},
+};
+export const tr = (lang: string | undefined, key: string) => (STRINGS[lang ?? 'en'] ?? STRINGS.en)[key];

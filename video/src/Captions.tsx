@@ -77,7 +77,8 @@ export const Captions: React.FC<{words: Word[]; brand: Brand}> = ({words, brand}
           const spoken = t >= w.start - 0.03;
           const current = spoken && (t < w.end || i === chunk.length - 1 || t < chunk[i + 1].start);
           const p = pop(frame, fps, Math.round(w.start * fps) - 1, 12);
-          const color = !spoken ? 'rgba(255,255,255,0.36)' : w.accent ? brand.accent : '#ffffff';
+          const tint = w.color ?? (w.accent ? brand.accent : undefined);
+          const color = !spoken ? 'rgba(255,255,255,0.36)' : tint ?? '#ffffff';
           return (
             <span
               key={i}
@@ -91,7 +92,7 @@ export const Captions: React.FC<{words: Word[]; brand: Brand}> = ({words, brand}
                 color,
                 display: 'inline-block',
                 transform: current ? `scale(${1 + 0.07 * p - 0.07 * Math.max(0, p - 1)})` : undefined,
-                textShadow: w.accent && spoken ? `0 0 28px ${brand.accent}88` : '0 2px 10px rgba(0,0,0,0.5)',
+                textShadow: tint && spoken ? `0 0 28px ${tint}88` : '0 2px 10px rgba(0,0,0,0.5)',
               }}
             >
               {w.text.replace(/[,.;:…]+$/, '')}

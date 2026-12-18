@@ -1,0 +1,76 @@
+{
+  "id": "2026-12-18-06-rental-business",
+  "topic": "Jet cars for rental businesses in Dubai",
+  "format": "проблема рынка → сравнение → почему работает → цена → CTA",
+  "based_on": [
+    "night-shift-ref"
+  ],
+  "language": "en",
+  "caption": "Run a water sports rental in Dubai? Every shop on the beach offers the same jet skis.\n\nA jet car is the ride tourists film and share. Two seats, supercar looks, from $28,000.\nComment “BUSINESS” and I'll send you prices and configurations.\n\n#jetcar #dubai #dubaimarina #supercar #jetski #palmjumeirah #uae #boatlife #dubaibusiness",
+  "scenes": [
+    {
+      "type": "title",
+      "kicker": "For rental businesses",
+      "text": "Every shop rents jet skis",
+      "accent": [
+        "jet skis"
+      ],
+      "voice": "Every rental shop in Dubai offers jet skis. That's exactly the problem."
+    },
+    {
+      "type": "compare",
+      "left": {
+        "title": "Jet skis",
+        "items": [
+          "Same as next door",
+          "Compete on price",
+          "Forgettable"
+        ]
+      },
+      "right": {
+        "title": "Jet car",
+        "items": [
+          "Stands out",
+          "A ride they talk about",
+          "Photos they share"
+        ]
+      },
+      "accent": [
+        "share"
+      ],
+      "voice": "When every shop rents the same thing, you compete on price. A jet car is something most tourists have never seen — so they film it and share it."
+    },
+    {
+      "type": "checklist",
+      "title": "Why it works",
+      "items": [
+        "Two seats per ride",
+        "Supercar looks",
+        "Made for Instagram"
+      ],
+      "accent": [
+        "Instagram"
+      ],
+      "voice": "Two seats per ride, supercar looks, and every customer leaves with content for their Instagram."
+    },
+    {
+      "type": "counter",
+      "value": 28000,
+      "prefix": "$",
+      "label": "per car, starting price",
+      "accent": [
+        "$28,000"
+      ],
+      "voice": "Prices start at {$28,000|twenty-eight thousand dollars} per car."
+    },
+    {
+      "type": "cta",
+      "keyword": "BUSINESS",
+      "sub": "I'll DM you prices and configurations",
+      "accent": [
+        "business"
+      ],
+      "voice": "Running a rental? Comment “business” and I'll send you prices and configurations."
+    }
+  ]
+}

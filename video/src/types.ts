@@ -6,6 +6,7 @@ export type Word = {
   start: number;
   end: number;
   accent?: boolean;
+  color?: string; // свой цвет слова (поле colors в сцене)
 };
 
 export type Brand = {
@@ -14,16 +15,18 @@ export type Brand = {
   accent: string; // главный акцентный цвет (подсветка слов, цифр)
   accent2: string; // второй цвет (корпус джет-кара, свечение)
   bg: string; // фон
+  lang?: string; // язык роликов: en | ru (надписи в шаблоне, формат чисел)
 };
 
 type Base = {
   start: number;
   end: number;
   kicker?: string; // маленькая надпись над сценой
+  colors?: Record<string, string>; // цвет отдельных слов: {"red": "#E8322B"}
 };
 
 export type TitleScene = Base & {type: 'title'; text: string; accent?: string[]};
-export type HeroScene = Base & {type: 'hero'; title?: string; subtitle?: string; accent?: string[]};
+export type HeroScene = Base & {type: 'hero'; title?: string; subtitle?: string; accent?: string[]; color?: string};
 export type CounterScene = Base & {
   type: 'counter';
   value: number;

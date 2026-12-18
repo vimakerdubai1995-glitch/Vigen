@@ -1,7 +1,7 @@
 # Ночная смена: контент-система для Instagram
 
 Та же схема, что в ролике «Мой Claude просыпается каждую ночь и работает в моём Instagram»,
-только для ниши **джет-каров в Дубае**. Claude каждую ночь:
+только для ниши **джет-каров в Дубае** и для **англоязычной аудитории** (ролики на английском). Claude каждую ночь:
 
 | # | Шаг | Чем сделано |
 |---|---|---|
@@ -15,7 +15,8 @@
 | 8 | Сам публикует в Instagram | `pipeline/instagram.py`: официальный Instagram API |
 | 9 | Разбирает свои залетевшие и пишет себе правила | `python3 -m pipeline insights` → `/learn` → `knowledge/rules.md` |
 
-Первый ролик, сделанный системой: `examples/demo-jetcar.mp4` (черновой голос RHVoice; с вашим клоном голоса будет живее).
+Первый ролик, сделанный системой: `examples/demo-jetcar.mp4` (черновой голос RHVoice; с голосом из ElevenLabs будет живее).
+Язык роликов меняется в `config.yaml → niche.language` (`en` / `ru`).
 
 ## Быстрый старт (на своём компьютере)
 
@@ -28,7 +29,7 @@ python3 -m pipeline doctor      # что готово, чего не хвата�
 ```
 
 Нужны: Python 3.10+, Node 18+, ffmpeg. Для бесплатного чернового голоса — RHVoice
-(Linux: `sudo apt install rhvoice rhvoice-russian`; на Mac/Windows сразу ставьте `voice.provider: elevenlabs`).
+(Linux: `sudo apt install rhvoice rhvoice-english`; на Mac/Windows сразу ставьте `voice.provider: elevenlabs`).
 
 Дальше всё делается через Claude Code в этой папке:
 

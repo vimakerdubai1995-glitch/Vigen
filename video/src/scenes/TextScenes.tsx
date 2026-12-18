@@ -1,6 +1,6 @@
 import React from 'react';
 import {Easing, interpolate, useCurrentFrame, useVideoConfig} from 'remotion';
-import {clamp, ease, formatNumber, pop} from '../anim';
+import {clamp, ease, formatNumber, pop, tr} from '../anim';
 import {FONT_DISPLAY, FONT_TEXT} from '../fonts';
 import {Brand, ChecklistScene, CompareScene, CounterScene, CardScene, CtaScene, TitleScene} from '../types';
 import {PopText, Stage, Sticker, Window} from './common';
@@ -9,7 +9,7 @@ type P<T> = {scene: T; brand: Brand};
 
 export const Title: React.FC<P<TitleScene>> = ({scene, brand}) => (
   <Stage kicker={scene.kicker} brand={brand}>
-    <PopText text={scene.text} accent={scene.accent} brand={brand} size={scene.text.length > 40 ? 92 : 118} />
+    <PopText text={scene.text} accent={scene.accent} colors={scene.colors} brand={brand} size={scene.text.length > 40 ? 92 : 118} />
   </Stage>
 );
 
@@ -24,6 +24,9 @@ export const Counter: React.FC<P<CounterScene>> = ({scene, brand}) => {
   const R = 425;
   const arcLen = Math.PI * R;
   const share = scene.max ? Math.min(1, value / scene.max) : 0;
+  const finalText = formatNumber(scene.value, scene.decimals ?? 0, brand.lang);
+  const units = finalText.length + (scene.prefix ?? '').length * 0.5 + (scene.suffix ?? '').length * 0.34;
+  const size = Math.min(scene.max ? 210 : 250, Math.floor(900 / (units * 0.62)));
 
   return (
     <Stage kicker={scene.kicker} brand={brand}>
@@ -60,11 +63,11 @@ export const Counter: React.FC<P<CounterScene>> = ({scene, brand}) => {
             fontVariantNumeric: 'tabular-nums',
           }}
         >
-          {scene.prefix ? <span style={{fontSize: 120, color: brand.accent}}>{scene.prefix}</span> : null}
-          <span style={{fontSize: scene.max ? 210 : 250, lineHeight: 1, letterSpacing: -6, textShadow: `0 0 60px ${brand.accent}55`}}>
-            {formatNumber(value, scene.decimals ?? 0)}
+          {scene.prefix ? <span style={{fontSize: size * 0.55, color: brand.accent}}>{scene.prefix}</span> : null}
+          <span style={{fontSize: size, lineHeight: 1, letterSpacing: -6, textShadow: `0 0 60px ${brand.accent}55`}}>
+            {formatNumber(value, scene.decimals ?? 0, brand.lang)}
           </span>
-          {scene.suffix ? <span style={{fontSize: 84, color: brand.accent}}>{scene.suffix}</span> : null}
+          {scene.suffix ? <span style={{fontSize: size * 0.36, color: brand.accent}}>{scene.suffix}</span> : null}
         </div>
       </div>
       {scene.label ? (
@@ -297,14 +300,15 @@ export const Cta: React.FC<P<CtaScene>> = ({scene, brand}) => {
   return (
     <Stage kicker={scene.kicker} brand={brand}>
       <div style={{fontFamily: FONT_DISPLAY, fontWeight: 800, fontSize: 64, color: '#fff', textAlign: 'center'}}>
-        {scene.text ?? 'Напиши в комментариях'}
+        {scene.text ?? tr(brand.lang, 'comment')}
       </div>
       <div
         style={{
           fontFamily: FONT_DISPLAY,
           fontWeight: 900,
-          fontSize: 150,
+          fontSize: Math.min(150, Math.floor(1500 / Math.max(1, scene.keyword.length))),
           letterSpacing: 2,
+          whiteSpace: 'nowrap',
           color: '#111',
           background: brand.accent,
           padding: '10px 60px 20px',
@@ -330,7 +334,7 @@ export const Cta: React.FC<P<CtaScene>> = ({scene, brand}) => {
       >
         <div style={{width: 64, height: 64, borderRadius: 32, background: `linear-gradient(135deg, ${brand.accent}, ${brand.accent2})`}} />
         <div style={{flex: 1, minWidth: 0, whiteSpace: 'nowrap', overflow: 'hidden', fontFamily: FONT_TEXT, fontWeight: 600, fontSize: 40, color: typed ? '#fff' : 'rgba(255,255,255,0.4)'}}>
-          {typed ? scene.keyword.slice(0, typed) : 'Комментарий…'}
+          {typed ? scene.keyword.slice(0, typed) : tr(brand.lang, 'placeholder')}
           {typed < scene.keyword.length && Math.floor(frame / 8) % 2 === 0 ? '|' : ''}
         </div>
         <div
@@ -343,7 +347,7 @@ export const Cta: React.FC<P<CtaScene>> = ({scene, brand}) => {
             transform: `scale(${0.6 + 0.4 * sendP})`,
           }}
         >
-          Отправить
+          {tr(brand.lang, 'send')}
         </div>
       </div>
       {scene.sub ? (

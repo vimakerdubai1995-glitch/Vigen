@@ -164,6 +164,7 @@ def render(script_path: Path, preview_frames: list[int] | str | None = None) -> 
         "format": script.get("format", ""),
         "based_on": script.get("based_on", []),
         "duration": tl["duration"],
+        "voice": tl["provider"],
         "rendered_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
     })
     info(f"Готово: {out.relative_to(ROOT)} → в очереди {READY.relative_to(ROOT)}")

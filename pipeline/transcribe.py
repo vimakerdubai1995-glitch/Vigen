@@ -13,7 +13,7 @@ from pathlib import Path
 
 import requests
 
-from .common import config, info, run, secret
+from .common import config, eleven_key, info, run, secret
 
 
 def _extract_audio(video: Path, dst: Path) -> Path:
@@ -28,8 +28,8 @@ def transcribe(video: Path) -> dict | None:
 
     if provider == "none":
         return None
-    if provider in ("elevenlabs", "openai") and not secret(
-        "ELEVENLABS_API_KEY" if provider == "elevenlabs" else "OPENAI_API_KEY"
+    if provider in ("elevenlabs", "openai") and not (
+        eleven_key() if provider == "elevenlabs" else secret("OPENAI_API_KEY")
     ):
         info(f"Нет ключа для {provider} — расшифровку пропускаю")
         return None
@@ -42,7 +42,7 @@ def transcribe(video: Path) -> dict | None:
                 data["language_code"] = language
             with open(audio, "rb") as f:
                 r = requests.post("https://api.elevenlabs.io/v1/speech-to-text",
-                                  headers={"xi-api-key": secret("ELEVENLABS_API_KEY")},
+                                  headers={"xi-api-key": eleven_key(required=True)},
                                   data=data, files={"file": ("a.mp3", f, "audio/mpeg")}, timeout=300)
             r.raise_for_status()
             j = r.json()

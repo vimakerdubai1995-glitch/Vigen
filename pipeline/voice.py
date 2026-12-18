@@ -22,7 +22,7 @@ from pathlib import Path
 
 import requests
 
-from .common import config, die, info, media_duration, run, secret
+from .common import ROOT, config, die, eleven_key, info, media_duration, run, secret
 
 TOKEN_RE = re.compile(r"\{([^{}|]+)\|([^{}]+)\}")
 VOWELS = set("аеёиоуыэюяaeiouy")
@@ -217,11 +217,15 @@ def _kokoro_tts(spoken_text: str, tmp: Path, idx: int, cfg: dict) -> tuple[list,
 
 # ---------- ElevenLabs (клон голоса) ----------
 
+class ElevenError(RuntimeError):
+    """ElevenLabs не ответил или отказал: ролик озвучится запасным голосом."""
+
+
 def _eleven_tts(spoken_text: str, prev_text: str, next_text: str, tmp: Path, idx: int, cfg: dict):
     ec = cfg.get("elevenlabs", {})
     voice_id = secret("ELEVENLABS_VOICE_ID") or ec.get("voice_id")
     if not voice_id:
-        die("Не задан voice_id для ElevenLabs (ELEVENLABS_VOICE_ID в .env или voice.elevenlabs.voice_id).")
+        raise ElevenError("не задан voice_id (python3 -m pipeline clone-voice …)")
     body = {
         "text": spoken_text,
         "model_id": ec.get("model", "eleven_multilingual_v2"),
@@ -237,11 +241,14 @@ def _eleven_tts(spoken_text: str, prev_text: str, next_text: str, tmp: Path, idx
         body["previous_text"] = prev_text
     if next_text:
         body["next_text"] = next_text
-    r = requests.post(f"https://api.elevenlabs.io/v1/text-to-speech/{voice_id}/with-timestamps",
-                      params={"output_format": "mp3_44100_128"},
-                      headers={"xi-api-key": secret("ELEVENLABS_API_KEY", required=True)}, json=body, timeout=180)
+    try:
+        r = requests.post(f"https://api.elevenlabs.io/v1/text-to-speech/{voice_id}/with-timestamps",
+                          params={"output_format": "mp3_44100_128"},
+                          headers={"xi-api-key": eleven_key(required=True)}, json=body, timeout=180)
+    except requests.RequestException as e:
+        raise ElevenError(f"нет связи ({e.__class__.__name__})") from e
     if r.status_code >= 400:
-        die(f"ElevenLabs: HTTP {r.status_code} {r.text[:300]}")
+        raise ElevenError(f"HTTP {r.status_code} {r.text[:300]}")
     j = r.json()
     mp3 = tmp / f"s{idx}.mp3"
     mp3.write_bytes(base64.b64decode(j["audio_base64"]))
@@ -289,7 +296,7 @@ def _write_concat(parts: list, dst: Path) -> None:
 def synthesize(script: dict, out_dir: Path) -> dict:
     cfg = config().get("voice", {})
     provider = script.get("voice_provider") or cfg.get("provider", "kokoro")
-    if provider == "elevenlabs" and not (secret("ELEVENLABS_API_KEY") and
+    if provider == "elevenlabs" and not (eleven_key() and
                                          (secret("ELEVENLABS_VOICE_ID") or cfg.get("elevenlabs", {}).get("voice_id"))):
         info("Нет ключа или voice_id ElevenLabs — беру бесплатный голос")
         provider = "kokoro"
@@ -299,6 +306,15 @@ def synthesize(script: dict, out_dir: Path) -> dict:
     if provider == "rhvoice" and not shutil.which("RHVoice-test"):
         info("RHVoice не установлен — использую espeak-ng")
         provider = "espeak"
+    try:
+        return _build(script, out_dir, cfg, provider)
+    except ElevenError as e:
+        backup = "kokoro" if kokoro_ready(cfg) else "rhvoice"
+        info(f"⚠ ElevenLabs: {e}. Озвучиваю запасным голосом ({backup}); отметьте это в отчёте")
+        return _build(script, out_dir, cfg, backup)
+
+
+def _build(script: dict, out_dir: Path, cfg: dict, provider: str) -> dict:
     gap = float(cfg.get("scene_gap", 0.12))
     lead = float(cfg.get("lead_in", 0.15))
     tail = float(cfg.get("tail", 1.2))
@@ -396,8 +412,7 @@ def get_kokoro_model() -> None:
 
 def clone_voice(files: list[Path], name: str, description: str = "") -> str:
     """Клон голоса в ElevenLabs (Instant Voice Clone) из 1–3 минут записи. Только свой голос!"""
-    from .common import set_env
-    key = secret("ELEVENLABS_API_KEY", required=True)
+    key = eleven_key(required=True)
     clean = []
     with tempfile.TemporaryDirectory() as tmpd:
         for i, f in enumerate(files):
@@ -422,9 +437,28 @@ def clone_voice(files: list[Path], name: str, description: str = "") -> str:
         finally:
             for h in handles:
                 h.close()
+    if r.status_code == 401:
+        die("ElevenLabs не принял ключ: проверьте его в .env или в Network secrets среды")
     if r.status_code >= 400:
         die(f"ElevenLabs: HTTP {r.status_code} {r.text[:400]}")
     voice_id = r.json()["voice_id"]
-    set_env("ELEVENLABS_VOICE_ID", voice_id)
-    info(f"Голос создан: {voice_id} (записан в .env). В config.yaml поставьте voice.provider: elevenlabs")
+    _save_voice_id(voice_id)
+    info(f"Голос создан: {voice_id}. Записал в config.yaml и включил voice.provider: elevenlabs")
     return voice_id
+
+
+def _save_voice_id(voice_id: str) -> None:
+    """voice_id не секрет (без ключа бесполезен), поэтому хранится в config.yaml и переживает облачные сессии."""
+    path = ROOT / "config.yaml"
+    text = path.read_text(encoding="utf-8")
+    start = text.index("\nvoice:\n") + 1
+    m = re.search(r"\n\S", text[start + 1:])
+    end = start + 1 + m.start() + 1 if m else len(text)
+    block = text[start:end]
+    block = re.sub(r"(?m)^(  provider: )\S+", r"\g<1>elevenlabs", block, count=1)
+    line = f'    voice_id: "{voice_id}"      # клон вашего голоса (python3 -m pipeline clone-voice)'
+    if re.search(r"(?m)^    #? ?voice_id:.*$", block):
+        block = re.sub(r"(?m)^    #? ?voice_id:.*$", line, block, count=1)
+    else:
+        block = block.replace("  elevenlabs:\n", "  elevenlabs:\n" + line + "\n", 1)
+    path.write_text(text[:start] + block + text[end:], encoding="utf-8")

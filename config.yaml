@@ -46,6 +46,7 @@ voice:
   espeak:
     voice: en-us
   elevenlabs:
+    key_in_network_secrets: true   # в облаке ключ лежит в Network secrets среды; локально — ELEVENLABS_API_KEY в .env
     # voice_id: ""             # или ELEVENLABS_VOICE_ID в .env
     model: eleven_multilingual_v2
     stability: 0.45

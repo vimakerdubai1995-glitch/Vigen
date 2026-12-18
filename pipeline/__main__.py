@@ -6,7 +6,7 @@ import shutil
 import sys
 from pathlib import Path
 
-from .common import HITS_DB, POSTS_DB, READY, REELS_DB, ROOT, SCRIPTS, config, info, read_jsonl, secret
+from .common import HITS_DB, POSTS_DB, READY, REELS_DB, ROOT, SCRIPTS, config, eleven_key, info, read_jsonl, secret
 
 
 def cmd_doctor(_):
@@ -24,11 +24,36 @@ def cmd_doctor(_):
     for key, why in [("APIFY_TOKEN", "сбор рилсов"), ("ELEVENLABS_API_KEY", "клон голоса + расшифровка"),
                      ("ELEVENLABS_VOICE_ID", "id вашего голоса"), ("IG_USER_ID", "публикация"),
                      ("IG_ACCESS_TOKEN", "публикация и статистика"), ("OPENAI_API_KEY", "расшифровка (необяз.)")]:
-        print(f"  {ok(secret(key))} {key:<20} {why}")
+        have = eleven_key() if key == "ELEVENLABS_API_KEY" else secret(key)
+        if key == "ELEVENLABS_VOICE_ID":
+            have = have or cfg.get("voice", {}).get("elevenlabs", {}).get("voice_id")
+        if have == "network-secret":
+            print(f"  … {key:<20} {why}: берётся из Network secrets облачной среды (проверка ниже)")
+            continue
+        print(f"  {ok(have)} {key:<20} {why}")
+    if eleven_key():
+        print(f"  {_eleven_status()}")
     print("Настройки:")
     print(f"  ниша: {cfg.get('niche', {}).get('name', '—')}")
     print(f"  голос: {cfg.get('voice', {}).get('provider')}, расшифровка: {cfg.get('transcribe', {}).get('provider')}")
     print(f"  публикация: {cfg.get('instagram', {}).get('mode', 'approve')}")
+
+
+def _eleven_status() -> str:
+    """Проверяет ключ ElevenLabs и показывает остаток символов на тарифе."""
+    import requests
+    try:
+        r = requests.get("https://api.elevenlabs.io/v1/user/subscription",
+                         headers={"xi-api-key": eleven_key()}, timeout=15)
+    except requests.RequestException as e:
+        return f"? ElevenLabs недоступен ({e.__class__.__name__})"
+    if r.status_code == 200:
+        j = r.json()
+        used, limit = j.get("character_count", 0), j.get("character_limit", 0)
+        return f"✓ ElevenLabs: тариф {j.get('tier', '?')}, осталось {limit - used:,} из {limit:,} символов".replace(",", " ")
+    if "missing_permissions" in r.text:
+        return "✓ ElevenLabs: ключ принят (остаток не виден: у ключа нет права user_read)"
+    return f"✗ ElevenLabs не принял ключ (HTTP {r.status_code})"
 
 
 def cmd_get_voice_model(_):

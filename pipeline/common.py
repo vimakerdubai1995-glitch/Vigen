@@ -64,6 +64,17 @@ def config() -> dict[str, Any]:
         return yaml.safe_load(f) or {}
 
 
+def eleven_key(required: bool = False) -> str | None:
+    """Ключ ElevenLabs: из .env, а в облачной среде — из её Network secrets (прокси подставит ключ сам)."""
+    key = secret("ELEVENLABS_API_KEY")
+    if not key and config().get("voice", {}).get("elevenlabs", {}).get("key_in_network_secrets"):
+        key = "network-secret"
+    if required and not key:
+        die("Нет ключа ElevenLabs: ELEVENLABS_API_KEY в .env или Network secrets облачной среды "
+            "(хост api.elevenlabs.io, заголовок xi-api-key).")
+    return key
+
+
 def die(msg: str, code: int = 1) -> None:
     print(f"✗ {msg}", file=sys.stderr)
     sys.exit(code)

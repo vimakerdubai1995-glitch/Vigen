@@ -2,8 +2,10 @@
 
 Провайдеры (config.yaml → voice.provider):
   elevenlabs — клон вашего голоса, тайминги точные (ELEVENLABS_API_KEY + voice_id)
-  rhvoice    — бесплатный локальный русский голос для черновиков (apt install rhvoice rhvoice-russian)
-  espeak     — запасной локальный синтез
+  kokoro     — бесплатный нейросетевой голос, звучит естественно (pip install kokoro-onnx soundfile
+               + python3 -m pipeline get-voice-model)
+  rhvoice    — бесплатный роботизированный голос (apt install rhvoice rhvoice-english)
+  espeak     — запасной синтез
 
 В тексте озвучки можно писать {как показать|как произнести}:
   «Up to {120 km/h|a hundred and twenty kilometers an hour}» — в субтитрах будет «120 km/h».
@@ -130,6 +132,89 @@ def _local_tts(spoken_text: str, tmp: Path, idx: int, cfg: dict, provider: str) 
     return parts, words
 
 
+# ---------- Kokoro (нейросетевой голос, бесплатно, локально) ----------
+
+_KOKORO = None
+
+
+def kokoro_ready(cfg: dict) -> bool:
+    kc = cfg.get("kokoro", {})
+    try:
+        import kokoro_onnx  # noqa: F401
+    except ImportError:
+        return False
+    from .common import ROOT
+    return (ROOT / kc.get("model", "models/kokoro-v1.0.onnx")).exists() and \
+        (ROOT / kc.get("voices", "models/voices-v1.0.bin")).exists()
+
+
+def _silences(wav: Path, noise_db: float = -38, min_len: float = 0.08) -> list[tuple[float, float]]:
+    p = subprocess.run(["ffmpeg", "-hide_banner", "-i", str(wav), "-af",
+                        f"silencedetect=noise={noise_db}dB:d={min_len}", "-f", "null", "-"],
+                       capture_output=True, text=True)
+    starts = [float(x) for x in re.findall(r"silence_start: ([0-9.]+)", p.stderr)]
+    ends = [float(x) for x in re.findall(r"silence_end: ([0-9.]+)", p.stderr)]
+    return list(zip(starts, ends))
+
+
+def _sentences(spoken_text: str) -> list[tuple[list[str], float]]:
+    """Режет текст на предложения (токены, пауза после): нейроголосу нужна фраза целиком."""
+    out, cur = [], []
+    for tok in spoken_text.split():
+        cur.append(tok)
+        if re.search(r"[.!?…]$", tok):
+            out.append((cur, 0.22))
+            cur = []
+    if cur:
+        out.append((cur, 0.0))
+    return [(c, p) for c, p in out if any(_alnum(t) for t in c)]
+
+
+def _kokoro_tts(spoken_text: str, tmp: Path, idx: int, cfg: dict) -> tuple[list, list[dict]]:
+    global _KOKORO
+    import soundfile as sf
+    from kokoro_onnx import Kokoro
+
+    from .common import ROOT
+    kc = cfg.get("kokoro", {})
+    if _KOKORO is None:
+        _KOKORO = Kokoro(str(ROOT / kc.get("model", "models/kokoro-v1.0.onnx")),
+                         str(ROOT / kc.get("voices", "models/voices-v1.0.bin")))
+    parts, words, t = [], [], 0.0
+    for j, (tokens, pause) in enumerate(_sentences(spoken_text)):
+        raw = tmp / f"s{idx}_{j}_raw.wav"
+        samples, sr = _KOKORO.create(" ".join(tokens), voice=kc.get("voice", "af_heart"),
+                                     speed=float(kc.get("speed", 1.08)), lang=kc.get("lang", "en-us"))
+        sf.write(str(raw), samples, sr)
+        wav = tmp / f"s{idx}_{j}.wav"
+        d = _to_wav(raw, wav, trim=True)
+
+        # Группы слов между запятыми/тире; их границы ищем по паузам в звуке.
+        groups, cur = [], []
+        for tok in tokens:
+            if _alnum(tok):
+                cur.append(tok)
+            if (tok in ("—", "–") or re.search(r"[,;:]$", tok)) and cur:
+                groups.append(cur)
+                cur = []
+        if cur:
+            groups.append(cur)
+        pauses = [(a, b) for a, b in _silences(wav) if 0.05 < a < d - 0.05]
+        if len(groups) > 1 and len(pauses) >= len(groups) - 1:
+            pauses = sorted(sorted(pauses, key=lambda x: x[1] - x[0], reverse=True)[:len(groups) - 1])
+            bounds = [0.0] + [x for pz in pauses for x in pz] + [d]
+            for g, (a, b) in zip(groups, zip(bounds[::2], bounds[1::2])):
+                words += _spread(g, t + a, t + b)
+        else:
+            words += _spread([w for g in groups for w in g], t, t + d)
+        parts.append(wav)
+        t += d
+        if pause:
+            parts.append(pause)
+            t += pause
+    return parts, words
+
+
 # ---------- ElevenLabs (клон голоса) ----------
 
 def _eleven_tts(spoken_text: str, prev_text: str, next_text: str, tmp: Path, idx: int, cfg: dict):
@@ -203,7 +288,14 @@ def _write_concat(parts: list, dst: Path) -> None:
 
 def synthesize(script: dict, out_dir: Path) -> dict:
     cfg = config().get("voice", {})
-    provider = script.get("voice_provider") or cfg.get("provider", "rhvoice")
+    provider = script.get("voice_provider") or cfg.get("provider", "kokoro")
+    if provider == "elevenlabs" and not (secret("ELEVENLABS_API_KEY") and
+                                         (secret("ELEVENLABS_VOICE_ID") or cfg.get("elevenlabs", {}).get("voice_id"))):
+        info("Нет ключа или voice_id ElevenLabs — беру бесплатный голос")
+        provider = "kokoro"
+    if provider == "kokoro" and not kokoro_ready(cfg):
+        info("Kokoro не установлен (pip install kokoro-onnx soundfile; python3 -m pipeline get-voice-model) — беру RHVoice")
+        provider = "rhvoice"
     if provider == "rhvoice" and not shutil.which("RHVoice-test"):
         info("RHVoice не установлен — использую espeak-ng")
         provider = "espeak"
@@ -231,6 +323,8 @@ def synthesize(script: dict, out_dir: Path) -> dict:
                 if provider == "elevenlabs":
                     parts, sw = _eleven_tts(spoken_text, " ".join(spoken_texts[:i])[-400:],
                                             " ".join(spoken_texts[i + 1:])[:200], tmp, i, cfg)
+                elif provider == "kokoro":
+                    parts, sw = _kokoro_tts(spoken_text, tmp, i, cfg)
                 else:
                     parts, sw = _local_tts(spoken_text, tmp, i, cfg, provider)
                 seg = sum(p if isinstance(p, (int, float)) else media_duration(p) for p in parts)
@@ -269,3 +363,68 @@ def synthesize(script: dict, out_dir: Path) -> dict:
     duration = round(cursor, 3)
     info(f"Голос: {duration:.1f} с, {len(words)} слов, {len(scenes)} сцен")
     return {"duration": duration, "audio": final, "scenes": scenes, "words": words, "provider": provider}
+
+
+# ---------- подготовка голосов ----------
+
+KOKORO_FILES = {
+    "kokoro-v1.0.onnx": "https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/kokoro-v1.0.onnx",
+    "voices-v1.0.bin": "https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/voices-v1.0.bin",
+}
+
+
+def get_kokoro_model() -> None:
+    """Скачивает модель Kokoro (~350 МБ) в models/."""
+    from .common import ROOT
+    dst = ROOT / "models"
+    dst.mkdir(exist_ok=True)
+    for name, url in KOKORO_FILES.items():
+        path = dst / name
+        if path.exists():
+            info(f"Уже есть: models/{name}")
+            continue
+        info(f"Скачиваю {name}…")
+        with requests.get(url, stream=True, timeout=600) as r:
+            r.raise_for_status()
+            tmp = path.with_suffix(".part")
+            with open(tmp, "wb") as f:
+                for chunk in r.iter_content(1 << 20):
+                    f.write(chunk)
+            tmp.replace(path)
+    info("Модель готова. В config.yaml: voice.provider: kokoro")
+
+
+def clone_voice(files: list[Path], name: str, description: str = "") -> str:
+    """Клон голоса в ElevenLabs (Instant Voice Clone) из 1–3 минут записи. Только свой голос!"""
+    from .common import set_env
+    key = secret("ELEVENLABS_API_KEY", required=True)
+    clean = []
+    with tempfile.TemporaryDirectory() as tmpd:
+        for i, f in enumerate(files):
+            f = Path(f)
+            if not f.exists():
+                die(f"Нет файла {f}")
+            out = Path(tmpd) / f"sample_{i}.mp3"  # любой формат (m4a, wav, mov с телефона) → mp3
+            run(["ffmpeg", "-v", "error", "-y", "-i", str(f), "-vn", "-ac", "1", "-ar", "44100", "-b:a", "192k", str(out)])
+            clean.append(out)
+        total = sum(media_duration(c) for c in clean)
+        info(f"Образцы: {len(clean)} файл(а), {total:.0f} с")
+        if total < 45:
+            info("Мало записи: для похожего клона нужно 1–3 минуты чистой речи")
+        handles = [open(c, "rb") for c in clean]
+        try:
+            r = requests.post("https://api.elevenlabs.io/v1/voices/add", headers={"xi-api-key": key},
+                              data={"name": name, "description": description, "remove_background_noise": "true"},
+                              files=[("files", (c.name, h, "audio/mpeg")) for c, h in zip(clean, handles)],
+                              timeout=300)
+        except requests.RequestException as e:
+            die(f"Нет связи с ElevenLabs: {e.__class__.__name__}. Проверьте интернет и запустите ещё раз.")
+        finally:
+            for h in handles:
+                h.close()
+    if r.status_code >= 400:
+        die(f"ElevenLabs: HTTP {r.status_code} {r.text[:400]}")
+    voice_id = r.json()["voice_id"]
+    set_env("ELEVENLABS_VOICE_ID", voice_id)
+    info(f"Голос создан: {voice_id} (записан в .env). В config.yaml поставьте voice.provider: elevenlabs")
+    return voice_id

@@ -42,6 +42,15 @@ def load_env() -> None:
         os.environ.setdefault(k.strip(), v.strip().strip('"').strip("'"))
 
 
+def set_env(name: str, value: str) -> None:
+    """Записывает KEY=VALUE в .env (заменяет старое значение)."""
+    env = ROOT / ".env"
+    lines = env.read_text(encoding="utf-8").splitlines() if env.exists() else []
+    lines = [l for l in lines if not l.strip().startswith(f"{name}=")] + [f"{name}={value}"]
+    env.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    os.environ[name] = value
+
+
 def secret(name: str, required: bool = False) -> str | None:
     load_env()
     val = os.environ.get(name) or None

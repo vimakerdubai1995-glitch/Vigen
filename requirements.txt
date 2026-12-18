@@ -1,5 +1,7 @@
 pyyaml>=6
 requests>=2.31
+kokoro-onnx>=0.4      # бесплатный естественный голос (модель: python3 -m pipeline get-voice-model)
+soundfile>=0.12
 # по желанию:
 # yt-dlp            — скачивание рилсов по ссылке
 # faster-whisper    — локальная расшифровка без ключей

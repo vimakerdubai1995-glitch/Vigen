@@ -30,10 +30,16 @@ transcribe:
   # language: ru
 
 voice:
-  provider: rhvoice            # rhvoice (черновик, бесплатно) | elevenlabs (клон вашего голоса) | espeak
+  provider: kokoro             # kokoro (бесплатно, естественно) | elevenlabs (клон вашего голоса) | rhvoice | espeak
   scene_gap: 0.12              # пауза между сценами, с
   lead_in: 0.15
   tail: 1.4                    # сколько держать последнюю сцену после голоса
+  kokoro:
+    voice: af_heart            # женский, самый естественный; мужские: am_michael, am_fenrir, am_puck; британские: bf_emma, bm_george
+    speed: 1.08
+    lang: en-us
+    model: models/kokoro-v1.0.onnx
+    voices: models/voices-v1.0.bin
   rhvoice:
     voice: alan                # английский; для русских роликов — aleksandr-hq
     rate: 108

@@ -12,6 +12,7 @@ footage/*
 !footage/README.md
 video/public/job/
 video/node_modules/
+models/
 video/out/
 __pycache__/
 *.pyc

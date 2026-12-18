@@ -10,12 +10,12 @@
 | 3 | Скачивает, расшифровывает, режет на кадры | `pipeline/breakdown.py`: склейки, хук, плитка кадров, текст с таймингом |
 | 4 | Разбирает хук, структуру, каждый кадр | Claude по шаблону `knowledge/breakdowns/_template.md` |
 | 5 | Пишет новый сценарий «моими словами» | Claude по `knowledge/rules.md`, `brand/voice.md`, `brand/facts.md` |
-| 6 | Озвучивает копией голоса | `pipeline/voice.py`: ElevenLabs (клон) или бесплатный RHVoice для черновиков |
+| 6 | Озвучивает копией голоса | `pipeline/voice.py`: клон вашего голоса в ElevenLabs или бесплатный нейроголос Kokoro |
 | 7 | Анимирует сцены и ставит субтитры по словам | `video/`: шаблон на Remotion, 9 видов сцен |
 | 8 | Сам публикует в Instagram | `pipeline/instagram.py`: официальный Instagram API |
 | 9 | Разбирает свои залетевшие и пишет себе правила | `python3 -m pipeline insights` → `/learn` → `knowledge/rules.md` |
 
-Первый ролик, сделанный системой: `examples/demo-jetcar.mp4` (черновой голос RHVoice; с голосом из ElevenLabs будет живее).
+Первый ролик, сделанный системой: `examples/demo-jetcar.mp4` (бесплатный голос Kokoro; с клоном вашего голоса будет ещё живее).
 Язык роликов меняется в `config.yaml → niche.language` (`en` / `ru`).
 
 ## Быстрый старт (на своём компьютере)
@@ -24,12 +24,21 @@
 git clone <этот репозиторий> && cd Vigen
 pip install -r requirements.txt yt-dlp
 cd video && npm install && cd ..
+python3 -m pipeline get-voice-model   # бесплатный голос Kokoro, ~350 МБ
 cp .env.example .env            # впишите ключи (ниже — где их взять)
 python3 -m pipeline doctor      # что готово, чего не хватает
 ```
 
-Нужны: Python 3.10+, Node 18+, ffmpeg. Для бесплатного чернового голоса — RHVoice
-(Linux: `sudo apt install rhvoice rhvoice-english`; на Mac/Windows сразу ставьте `voice.provider: elevenlabs`).
+Нужны: Python 3.10+, Node 18+, ffmpeg.
+
+## Голос
+| Вариант | Как звучит | Что нужно |
+|---|---|---|
+| **Клон вашего голоса** (ElevenLabs) | ваш голос, живая интонация | платный тариф ElevenLabs, 1–3 минуты записи: `brand/voice-recording.md` → `python3 -m pipeline clone-voice запись.m4a` → `voice.provider: elevenlabs` |
+| **Kokoro** (по умолчанию) | естественный нейроголос, бесплатно, без интернета | `get-voice-model`; голос меняется в `config.yaml → voice.kokoro.voice` |
+| RHVoice / espeak | роботизированный, только для черновиков | `sudo apt install rhvoice rhvoice-english` |
+
+Если ключа ElevenLabs нет, система сама переключится на Kokoro. Клонировать можно только свой голос (или голос человека, который дал на это согласие).
 
 Дальше всё делается через Claude Code в этой папке:
 
@@ -46,7 +55,7 @@ python3 -m pipeline doctor      # что готово, чего не хвата�
 | Ключ в `.env` | Где взять | Зачем |
 |---|---|---|
 | `APIFY_TOKEN` | apify.com → Settings → API | автосбор рилсов. **Парсинг Instagram нарушает правила Meta**, держите объёмы умеренными. Без ключа впишите ссылки и цифры в `research/manual.csv` |
-| `ELEVENLABS_API_KEY`, `ELEVENLABS_VOICE_ID` | elevenlabs.io: запишите 1–3 минуты чистого голоса → Voice Clone → ID голоса | ваш голос в роликах и расшифровка чужих |
+| `ELEVENLABS_API_KEY`, `ELEVENLABS_VOICE_ID` | elevenlabs.io → API Keys. ID голоса команда `clone-voice` впишет сама (или: Voices → Instant Voice Clone → ID) | ваш голос в роликах и расшифровка чужих |
 | `IG_USER_ID`, `IG_ACCESS_TOKEN` | developers.facebook.com → приложение → Instagram API; профессиональный аккаунт Instagram с правами `instagram_content_publish` и `instagram_manage_insights` | публикация и статистика. Токен живёт ~60 дней, его нужно продлевать |
 
 ## Каждую ночь автоматически

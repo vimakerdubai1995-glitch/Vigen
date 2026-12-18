@@ -17,6 +17,9 @@ def cmd_doctor(_):
                       ("RHVoice-test", "черновой голос"), ("espeak-ng", "запасной голос"), ("yt-dlp", "скачивание")]:
         print(f"  {ok(shutil.which(tool))} {tool:<14} {why}")
     print(f"  {ok((ROOT / 'video/node_modules/remotion').exists())} remotion       (cd video && npm install)")
+    from .voice import kokoro_ready
+    print(f"  {ok(kokoro_ready(cfg.get('voice', {})))} kokoro         бесплатный нейроголос (pip install kokoro-onnx soundfile;"
+          " python3 -m pipeline get-voice-model)")
     print("Ключи (.env):")
     for key, why in [("APIFY_TOKEN", "сбор рилсов"), ("ELEVENLABS_API_KEY", "клон голоса + расшифровка"),
                      ("ELEVENLABS_VOICE_ID", "id вашего голоса"), ("IG_USER_ID", "публикация"),
@@ -26,6 +29,16 @@ def cmd_doctor(_):
     print(f"  ниша: {cfg.get('niche', {}).get('name', '—')}")
     print(f"  голос: {cfg.get('voice', {}).get('provider')}, расшифровка: {cfg.get('transcribe', {}).get('provider')}")
     print(f"  публикация: {cfg.get('instagram', {}).get('mode', 'approve')}")
+
+
+def cmd_get_voice_model(_):
+    from .voice import get_kokoro_model
+    get_kokoro_model()
+
+
+def cmd_clone_voice(a):
+    from .voice import clone_voice
+    clone_voice([Path(f) for f in a.files], a.name, a.description or "")
 
 
 def cmd_status(_):
@@ -139,6 +152,12 @@ def main(argv=None):
     p.add_argument("--dry-run", action="store_true")
     p.set_defaults(f=cmd_publish)
     sub.add_parser("insights", help="статистика наших роликов + очередь залетевших").set_defaults(f=cmd_insights)
+    sub.add_parser("get-voice-model", help="скачать бесплатный нейроголос Kokoro (~350 МБ)").set_defaults(f=cmd_get_voice_model)
+    p = sub.add_parser("clone-voice", help="клон ВАШЕГО голоса в ElevenLabs из записи 1–3 минуты")
+    p.add_argument("files", nargs="+", help="аудио или видео с вашей речью (m4a, wav, mp3, mov)")
+    p.add_argument("--name", default="My voice")
+    p.add_argument("--description")
+    p.set_defaults(f=cmd_clone_voice)
     p = sub.add_parser("learned", help="отметить залетевшие как разобранные")
     p.add_argument("ids", nargs="+")
     p.set_defaults(f=cmd_learned)

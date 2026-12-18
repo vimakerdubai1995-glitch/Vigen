@@ -9,6 +9,7 @@
   "language": "en",
   "caption": "подпись для Instagram + хэштеги",
   "music": "footage/music/track.mp3 (необязательно; только с правами)",
+  "voice_provider": "kokoro (необязательно: другой голос только для этого ролика; по умолчанию — из config.yaml)",
   "scenes": [ ... ]
 }
 ```

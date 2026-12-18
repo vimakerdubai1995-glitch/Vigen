@@ -35,7 +35,7 @@ voice:
   lead_in: 0.15
   tail: 1.4                    # сколько держать последнюю сцену после голоса
   kokoro:
-    voice: af_heart            # женский, самый естественный; мужские: am_michael, am_fenrir, am_puck; британские: bf_emma, bm_george
+    voice: af_heart            # женский, самый естественный; мужские: am_michael, am_fenrir, am_puck; британские: bf_emma, bm_george (тогда lang: en-gb)
     speed: 1.08
     lang: en-us
     model: models/kokoro-v1.0.onnx
